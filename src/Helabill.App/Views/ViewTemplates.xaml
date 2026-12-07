@@ -1,0 +1,29 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Helabill.App.ViewModels"
+                    xmlns:dlg="clr-namespace:Helabill.App.ViewModels.Dialogs"
+                    xmlns:v="clr-namespace:Helabill.App.Views"
+                    xmlns:vd="clr-namespace:Helabill.App.Views.Dialogs">
+
+    <!-- Pages -->
+    <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:InvoiceListViewModel}"><v:DocumentListView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:EstimateListViewModel}"><v:DocumentListView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:DocumentEditorViewModel}"><v:DocumentEditorView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ClientListViewModel}"><v:ClientListView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ClientDetailViewModel}"><v:ClientDetailView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ProductListViewModel}"><v:ProductListView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><v:ReportsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
+
+    <!-- Dialogs -->
+    <DataTemplate DataType="{x:Type dlg:ConfirmDialogViewModel}"><vd:ConfirmDialog /></DataTemplate>
+    <DataTemplate DataType="{x:Type dlg:ClientEditorDialogViewModel}"><vd:ClientEditorDialog /></DataTemplate>
+    <DataTemplate DataType="{x:Type dlg:ProductEditorDialogViewModel}"><vd:ProductEditorDialog /></DataTemplate>
+    <DataTemplate DataType="{x:Type dlg:RecordPaymentDialogViewModel}"><vd:RecordPaymentDialog /></DataTemplate>
+    <DataTemplate DataType="{x:Type dlg:PickDocumentDialogViewModel}"><vd:PickDocumentDialog /></DataTemplate>
+    <DataTemplate DataType="{x:Type dlg:InputDialogViewModel}"><vd:InputDialog /></DataTemplate>
+    <DataTemplate DataType="{x:Type dlg:SendDocumentDialogViewModel}"><vd:SendDocumentDialog /></DataTemplate>
+    <DataTemplate DataType="{x:Type dlg:RevisionHistoryDialogViewModel}"><vd:RevisionHistoryDialog /></DataTemplate>
+
+</ResourceDictionary>

@@ -102,6 +102,51 @@ public static class Motion
         Play(fe, TimeSpan.FromMilliseconds(GetDelay(fe)), 12);
     }
 
+    // ---- GrowY (chart bars) -----------------------------------------------------------------------------------
+
+    public static readonly DependencyProperty GrowYProperty = DependencyProperty.RegisterAttached(
+        "GrowY", typeof(bool), typeof(Motion), new PropertyMetadata(false, (d, e) =>
+        {
+            if (d is FrameworkElement fe && (bool)e.NewValue) fe.Loaded += OnGrowLoaded;
+        }));
+
+    public static bool GetGrowY(DependencyObject d) => (bool)d.GetValue(GrowYProperty);
+    public static void SetGrowY(DependencyObject d, bool value) => d.SetValue(GrowYProperty, value);
+
+    private static void OnGrowLoaded(object sender, RoutedEventArgs e)
+    {
+        var fe = (FrameworkElement)sender;
+        if (!AnimationsEnabled) return;
+        var scale = new ScaleTransform(1, 0);
+        fe.RenderTransformOrigin = new Point(0.5, 1);
+        fe.RenderTransform = scale;
+        var delay = TimeSpan.FromMilliseconds(Math.Min(GetDelay(fe), 600));
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(520)) { BeginTime = delay, EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    // ---- GrowX (horizontal bars) -----------------------------------------------------------------------------
+
+    public static readonly DependencyProperty GrowXProperty = DependencyProperty.RegisterAttached(
+        "GrowX", typeof(bool), typeof(Motion), new PropertyMetadata(false, (d, e) =>
+        {
+            if (d is FrameworkElement fe && (bool)e.NewValue) fe.Loaded += OnGrowXLoaded;
+        }));
+
+    public static bool GetGrowX(DependencyObject d) => (bool)d.GetValue(GrowXProperty);
+    public static void SetGrowX(DependencyObject d, bool value) => d.SetValue(GrowXProperty, value);
+
+    private static void OnGrowXLoaded(object sender, RoutedEventArgs e)
+    {
+        var fe = (FrameworkElement)sender;
+        if (!AnimationsEnabled) return;
+        var scale = new ScaleTransform(0, 1);
+        fe.RenderTransformOrigin = new Point(0, 0.5);
+        fe.RenderTransform = scale;
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(600)) { BeginTime = TimeSpan.FromMilliseconds(GetDelay(fe)), EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut } });
+    }
+
     // ---- shared ----------------------------------------------------------------------------------------------
 
     public static void Play(FrameworkElement fe, TimeSpan delay, double offset)

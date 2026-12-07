@@ -1,0 +1,342 @@
+<UserControl x:Class="Helabill.App.Views.DocumentListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:Helabill.App.Controls"
+             xmlns:vm="clr-namespace:Helabill.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:InvoiceListViewModel}">
+
+    <UserControl.Resources>
+        <ContextMenu x:Key="RowMenu" x:Shared="False" DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+            <MenuItem Header="Open" Tag="&#xE70F;" Command="{Binding OpenCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="Send…" Tag="&#xE724;" Command="{Binding SendCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="Record payment…" Tag="&#xE8C7;" Command="{Binding RecordPaymentCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      Visibility="{Binding IsInvoices, Converter={StaticResource Visible}}" />
+            <MenuItem Header="Download PDF" Tag="&#xEA90;" Command="{Binding DownloadPdfCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="Duplicate" Tag="&#xE8C8;" Command="{Binding DuplicateCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <Separator />
+            <MenuItem Header="Delete" Tag="&#xE74D;" Command="{Binding DeleteCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+        </ContextMenu>
+    </UserControl.Resources>
+
+    <Grid Margin="28,6,28,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Hb.Text.PageTitle}" Text="{Binding Title}" />
+                <TextBlock Style="{StaticResource Hb.Text.Secondary}" Margin="0,2,0,0">
+                    <Run Text="{Binding RowsView.Count, Mode=OneWay, FallbackValue=0}" /> <Run Text="{Binding KindNamePlural, Mode=OneWay}" />
+                </TextBlock>
+            </StackPanel>
+            <Button Style="{StaticResource Hb.Button.Primary}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Command="{Binding NewCommand}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE710;" FontSize="12" />
+                    <TextBlock Text="{Binding NewText}" Margin="8,0,0,0" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Summary strip -->
+        <UniformGrid Grid.Row="1" Columns="3" Margin="-6,0,-6,16" Visibility="{Binding HasAny, Converter={StaticResource Visible}}">
+            <Border Style="{StaticResource Hb.Card}" Margin="6,0" Padding="18,14" c:Motion.FadeIn="True">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Hb.Text.Label}" Text="{Binding Summary1Label}" />
+                    <c:CountUpText Style="{StaticResource Hb.Text.Number}" FontSize="22" Value="{Binding Summary1}" Currency="{Binding Currency}" Margin="0,4,0,0" />
+                    <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Summary1Detail}" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Hb.Card}" Margin="6,0" Padding="18,14" c:Motion.FadeIn="True" c:Motion.Delay="50">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Hb.Text.Label}" Text="{Binding Summary2Label}" />
+                    <c:CountUpText FontSize="22" Value="{Binding Summary2}" Currency="{Binding Currency}" Margin="0,4,0,0">
+                        <c:CountUpText.Style>
+                            <Style TargetType="c:CountUpText" BasedOn="{StaticResource Hb.Text.Number}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Summary2IsAlert}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource Hb.Danger}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </c:CountUpText.Style>
+                    </c:CountUpText>
+                    <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Summary2Detail}" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Hb.Card}" Margin="6,0" Padding="18,14" c:Motion.FadeIn="True" c:Motion.Delay="100">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Hb.Text.Label}" Text="{Binding Summary3Label}" />
+                    <c:CountUpText Style="{StaticResource Hb.Text.Number}" FontSize="22" Value="{Binding Summary3}" Currency="{Binding Currency}" Margin="0,4,0,0" />
+                    <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Summary3Detail}" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Toolbar: filters, search, view switch / bulk actions -->
+        <Grid Grid.Row="2" Margin="0,0,0,12" Visibility="{Binding HasAny, Converter={StaticResource Visible}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ItemsControl ItemsSource="{Binding Filters}" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:StatusFilter}">
+                        <RadioButton Style="{StaticResource Hb.Chip}" GroupName="{Binding DataContext.Title, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                     IsChecked="{Binding IsSelected, Mode=OneWay}" Margin="0,0,6,6"
+                                     Command="{Binding DataContext.SelectFilterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Label}" />
+                                <TextBlock Text="{Binding Count}" Margin="6,0,0,0" Opacity="0.6" FontWeight="Normal" />
+                            </StackPanel>
+                        </RadioButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                <TextBox Width="240" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=120}"
+                         c:Field.Placeholder="Search number, client, amount…" c:Field.Icon="&#xE721;" Margin="0,0,8,0" />
+                <Border Style="{StaticResource Hb.SegmentHost}" Padding="2">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource Hb.Segment}" Height="28" Padding="8,0" ToolTip="List view"
+                                     IsChecked="{Binding IsCardView, Converter={StaticResource Not}}">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE8FD;" FontSize="13" />
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource Hb.Segment}" Height="28" Padding="8,0" ToolTip="Card view"
+                                     IsChecked="{Binding IsCardView}">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xF0E2;" FontSize="13" />
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Content -->
+        <Grid Grid.Row="3">
+          <Grid Visibility="{Binding HasAny, Converter={StaticResource Visible}}">
+            <!-- List view -->
+            <Border Style="{StaticResource Hb.Card}" Padding="0" Margin="0,0,0,24" VerticalAlignment="Stretch"
+                    Visibility="{Binding IsCardView, Converter={StaticResource Collapsed}}">
+                <DockPanel>
+                    <!-- Column header / bulk bar -->
+                    <Grid DockPanel.Dock="Top" Height="44">
+                        <Grid Margin="16,0" Visibility="{Binding HasChecked, Converter={StaticResource Collapsed}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="32" />
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="40" />
+                            </Grid.ColumnDefinitions>
+                            <Button Style="{StaticResource Hb.Button.Icon}" Width="24" Height="24" ToolTip="Select all" Command="{Binding SelectAllVisibleCommand}" HorizontalAlignment="Left">
+                                <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE762;" FontSize="13" />
+                            </Button>
+                            <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text.Overline}" Text="NUMBER" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text.Overline}" Text="CLIENT" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Style="{StaticResource Hb.Text.Overline}" Text="ISSUED" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Style="{StaticResource Hb.Text.Overline}" VerticalAlignment="Center" Text="{Binding DueHeader}" />
+                            <TextBlock Grid.Column="5" Style="{StaticResource Hb.Text.Overline}" Text="AMOUNT" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="6" Style="{StaticResource Hb.Text.Overline}" Text="STATUS" VerticalAlignment="Center" Margin="20,0,0,0" />
+                        </Grid>
+                        <Border Background="{DynamicResource Hb.AccentSoft}" CornerRadius="12,12,0,0" Visibility="{Binding HasChecked, Converter={StaticResource Visible}}">
+                            <StackPanel Orientation="Horizontal" Margin="16,0" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Hb.AccentText}">
+                                    <Run Text="{Binding CheckedCount, Mode=OneWay}" /> selected
+                                </TextBlock>
+                                <Button Style="{StaticResource Hb.Button.Subtle}" Height="30" Margin="16,0,0,0" Command="{Binding BulkMarkSentCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE724;" FontSize="13" />
+                                        <TextBlock Text="Mark as sent" Margin="6,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Hb.Button.Subtle}" Height="30" Command="{Binding BulkExportPdfCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xEA90;" FontSize="13" />
+                                        <TextBlock Text="Export PDFs" Margin="6,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Hb.Button.Subtle}" Height="30" Command="{Binding BulkDeleteCommand}" Foreground="{DynamicResource Hb.Danger}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE74D;" FontSize="13" />
+                                        <TextBlock Text="Delete" Margin="6,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Hb.Button.Link}" Content="Clear" Margin="8,0,0,0" Command="{Binding ClearSelectionCommand}" />
+                            </StackPanel>
+                        </Border>
+                        <Border VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Hb.Divider}" />
+                    </Grid>
+
+                    <Grid>
+                        <ListBox x:Name="Rows" Style="{StaticResource Hb.ListBox}" ItemsSource="{Binding RowsView}" ItemContainerStyle="{StaticResource Hb.ListRow}"
+                                 MouseDoubleClick="Rows_MouseDoubleClick" KeyDown="Rows_KeyDown" Padding="0,0,0,4">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:DocumentRow}">
+                                    <Grid Height="40" Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          ContextMenu="{StaticResource RowMenu}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="32" />
+                                            <ColumnDefinition Width="130" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="140" />
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="40" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" ToolTip="Select" />
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Doc.Number}" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding Doc.ClientName, TargetNullValue='No client'}" />
+                                            <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Doc.Title}"
+                                                       Visibility="{Binding Doc.Title, Converter={StaticResource Visible}}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Style="{StaticResource Hb.Text.Secondary}" Text="{Binding Doc.IssueDate, Converter={StaticResource DateText}}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Text="{Binding DueText}" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hb.Text.Secondary}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUrgent}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Hb.Danger}" />
+                                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <StackPanel Grid.Column="5" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                            <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" HorizontalAlignment="Right">
+                                                <TextBlock.Text>
+                                                    <MultiBinding Converter="{StaticResource Money}">
+                                                        <Binding Path="Doc.Total" />
+                                                        <Binding Path="Doc.Currency" />
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource Hb.Text.Caption}" HorizontalAlignment="Right">
+                                                <TextBlock.Visibility>
+                                                    <Binding Path="Doc.Status" Converter="{StaticResource EqualsVisible}" ConverterParameter="Partial" />
+                                                </TextBlock.Visibility>
+                                                <Run Text="Due " /><Run>
+                                                    <Run.Text>
+                                                        <MultiBinding Converter="{StaticResource Money}" Mode="OneWay">
+                                                            <Binding Path="Doc.BalanceDue" Mode="OneWay" />
+                                                            <Binding Path="Doc.Currency" />
+                                                        </MultiBinding>
+                                                    </Run.Text>
+                                                </Run>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <c:StatusPill Grid.Column="6" Status="{Binding Doc.Status}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0,0,0" />
+                                        <Button Grid.Column="7" Style="{StaticResource Hb.Button.Icon}" Width="30" Height="30" ToolTip="More actions"
+                                                Click="More_Click" HorizontalAlignment="Right">
+                                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE712;" FontSize="14" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasVisible, Converter={StaticResource Collapsed}}" Margin="0,40">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE721;" FontSize="26" Foreground="{DynamicResource Hb.TextTertiary}" />
+                            <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Nothing matches" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                            <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="Try another filter or search term." HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <!-- Card view -->
+            <Grid Visibility="{Binding IsCardView, Converter={StaticResource Visible}}">
+                <ListBox Style="{StaticResource Hb.ListBox}" ItemsSource="{Binding RowsView}" ItemContainerStyle="{StaticResource Hb.PlainItem}"
+                         Margin="-8,0,-8,0" Padding="0,0,0,24" MouseDoubleClick="Rows_MouseDoubleClick"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="False">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemWidth="280" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:DocumentRow}">
+                            <Border Style="{StaticResource Hb.Card.Interactive}" Margin="8" Padding="18,16"
+                                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" ContextMenu="{StaticResource RowMenu}"
+                                    MouseLeftButtonUp="Card_Click">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Style="{StaticResource Hb.Text.Caption}" FontWeight="SemiBold" Text="{Binding Doc.Number}" />
+                                        <c:StatusPill Status="{Binding Doc.Status}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="{Binding Doc.ClientName, TargetNullValue='No client'}" Margin="0,10,0,0" />
+                                    <TextBlock Style="{StaticResource Hb.Text.Number}" FontSize="22" Margin="0,6,0,0">
+                                        <TextBlock.Text>
+                                            <MultiBinding Converter="{StaticResource Money}">
+                                                <Binding Path="Doc.Total" />
+                                                <Binding Path="Doc.Currency" />
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                    <Border Height="1" Background="{DynamicResource Hb.Divider}" Margin="0,12" />
+                                    <Grid>
+                                        <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Doc.IssueDate, Converter={StaticResource DateText}}" />
+                                        <TextBlock HorizontalAlignment="Right" Text="{Binding DueText}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hb.Text.Caption}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUrgent}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Hb.Danger}" />
+                                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,60,0,0">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding HasVisible}" Value="False" />
+                                        <Condition Binding="{Binding HasAny}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Nothing matches" HorizontalAlignment="Center" />
+                    <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="Try another filter or search term." HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+            </Grid>
+
+          </Grid>
+
+            <!-- Empty state -->
+            <c:EmptyState Glyph="{Binding EmptyGlyph}" Title="{Binding EmptyTitle}" Message="{Binding EmptyMessage}"
+                          ActionText="{Binding NewText}" ActionCommand="{Binding NewCommand}"
+                          Visibility="{Binding HasAny, Converter={StaticResource Collapsed}}" Margin="0,40,0,0" VerticalAlignment="Top" />
+        </Grid>
+    </Grid>
+</UserControl>

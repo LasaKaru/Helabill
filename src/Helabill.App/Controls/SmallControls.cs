@@ -134,3 +134,22 @@ public sealed class SuccessCheck : Grid
             new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(300)) { BeginTime = TimeSpan.FromMilliseconds(180), EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 }
+
+/// <summary>Static converters used directly from XAML via x:Static.</summary>
+public static class Layout
+{
+    /// <summary>Available height minus a comfortable margin (for dialogs that must fit on small screens).</summary>
+    public static System.Windows.Data.IValueConverter MinusMargin { get; } = new MinusConverter(64);
+
+    private sealed class MinusConverter : System.Windows.Data.IValueConverter
+    {
+        private readonly double _amount;
+        public MinusConverter(double amount) => _amount = amount;
+
+        public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+            value is double d ? Math.Max(200, d - _amount) : double.PositiveInfinity;
+
+        public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+            System.Windows.Data.Binding.DoNothing;
+    }
+}

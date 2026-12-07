@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:cv="clr-namespace:Helabill.App.Converters">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Base.xaml" />
+        <ResourceDictionary Source="Inputs.xaml" />
+        <ResourceDictionary Source="Lists.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Converters available everywhere -->
+    <cv:BoolToVisibilityConverter x:Key="Visible" />
+    <cv:BoolToVisibilityConverter x:Key="Collapsed" Invert="True" />
+    <cv:InverseBoolConverter x:Key="Not" />
+    <cv:EqualsConverter x:Key="Equals" />
+    <cv:EqualsToVisibilityConverter x:Key="EqualsVisible" />
+    <cv:EqualsToVisibilityConverter x:Key="NotEqualsVisible" Invert="True" />
+    <cv:DateOnlyConverter x:Key="DateOnly" />
+    <cv:DateTextConverter x:Key="DateText" />
+    <cv:RelativeTimeConverter x:Key="RelativeTime" />
+    <cv:MoneyConverter x:Key="Money" />
+    <cv:DecimalTextConverter x:Key="DecimalText" />
+    <cv:StatusToTextConverter x:Key="StatusText" />
+    <cv:PaymentMethodTextConverter x:Key="PaymentMethodText" />
+    <cv:BytesToImageConverter x:Key="BytesToImage" />
+    <cv:HexToBrushConverter x:Key="HexToBrush" />
+    <cv:InitialsConverter x:Key="Initials" />
+    <cv:NameToColorConverter x:Key="NameToColor" />
+    <cv:RatioToStarConverter x:Key="RatioStar" />
+    <cv:RatioToStarConverter x:Key="RatioStarRemaining" Remaining="True" />
+    <cv:FileSizeConverter x:Key="FileSize" />
+    <cv:MultiEqualsConverter x:Key="MultiEquals" />
+
+    <!-- Implicit control styles -->
+    <Style TargetType="Button" BasedOn="{StaticResource Hb.Button}" />
+    <Style TargetType="TextBox" BasedOn="{StaticResource Hb.TextBox}" />
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource Hb.PasswordBox}" />
+    <Style TargetType="ComboBox" BasedOn="{StaticResource Hb.ComboBox}" />
+    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource Hb.ComboBoxItem}" />
+    <Style TargetType="CheckBox" BasedOn="{StaticResource Hb.CheckBox}" />
+    <Style TargetType="DatePicker" BasedOn="{StaticResource Hb.DatePicker}" />
+    <Style TargetType="ScrollBar" BasedOn="{StaticResource Hb.ScrollBar}" />
+    <Style TargetType="ToolTip" BasedOn="{StaticResource Hb.ToolTip}" />
+    <Style TargetType="ContextMenu" BasedOn="{StaticResource Hb.ContextMenu}" />
+    <Style TargetType="MenuItem" BasedOn="{StaticResource Hb.MenuItem}" />
+    <Style TargetType="Separator" BasedOn="{StaticResource Hb.MenuSeparator}" />
+    <Style TargetType="DataGrid" BasedOn="{StaticResource Hb.DataGrid}" />
+    <Style TargetType="TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+</ResourceDictionary>

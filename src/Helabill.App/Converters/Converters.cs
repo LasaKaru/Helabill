@@ -252,3 +252,17 @@ public sealed class FileSizeConverter : IValueConverter
     }
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
 }
+
+/// <summary>MultiBinding: true when all values are equal (compared as strings, case-insensitive).</summary>
+public sealed class MultiEqualsConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (values.Length < 2) return false;
+        var first = values[0]?.ToString();
+        var eq = values.Skip(1).All(v => string.Equals(v?.ToString(), first, StringComparison.OrdinalIgnoreCase));
+        return targetType == typeof(Visibility) ? (eq ? Visibility.Visible : Visibility.Collapsed) : eq;
+    }
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
