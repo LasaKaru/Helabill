@@ -1,1 +1,134 @@
-<UserControl x:Class="Helabill.App.Views.ProductListView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Grid /></UserControl>
+<UserControl x:Class="Helabill.App.Views.ProductListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:Helabill.App.Controls"
+             xmlns:vm="clr-namespace:Helabill.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ProductListViewModel}">
+
+    <UserControl.Resources>
+        <ContextMenu x:Key="RowMenu" x:Shared="False">
+            <MenuItem Header="Edit…" Tag="&#xE70F;" Click="Menu_Edit" />
+            <MenuItem Header="Duplicate" Tag="&#xE8C8;" Click="Menu_Duplicate" />
+            <MenuItem Tag="&#xE7B8;" Click="Menu_Archive">
+                <MenuItem.Style>
+                    <Style TargetType="MenuItem" BasedOn="{StaticResource Hb.MenuItem}">
+                        <Setter Property="Header" Value="Archive" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Product.IsArchived}" Value="True">
+                                <Setter Property="Header" Value="Restore from archive" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </MenuItem.Style>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Delete" Tag="&#xE74D;" Click="Menu_Delete" />
+        </ContextMenu>
+    </UserControl.Resources>
+
+    <Grid Margin="28,6,28,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Hb.Text.PageTitle}" Text="Products &amp; services" />
+                <TextBlock Style="{StaticResource Hb.Text.Secondary}" Margin="0,2,0,0" Text="Save the things you sell to add them to invoices in one click." />
+            </StackPanel>
+            <Button Style="{StaticResource Hb.Button.Primary}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Command="{Binding AddCommand}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE710;" FontSize="12" />
+                    <TextBlock Text="Add item" Margin="8,0,0,0" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,12" Visibility="{Binding HasAny, Converter={StaticResource Visible}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox Width="280" VerticalAlignment="Top" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=120}"
+                     c:Field.Placeholder="Search items" c:Field.Icon="&#xE721;" />
+            <ListBox Grid.Column="1" Style="{StaticResource Hb.ChipList}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" Margin="12,3,12,0" />
+            <Border Grid.Column="2" Style="{StaticResource Hb.SegmentHost}" VerticalAlignment="Top">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Hb.Segment}" GroupName="ProductArchive" IsChecked="{Binding ShowArchived, Converter={StaticResource Not}}">
+                        <TextBlock><Run Text="Active" /> <Run Text="{Binding ActiveCount, Mode=OneWay}" Foreground="{DynamicResource Hb.TextTertiary}" /></TextBlock>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Hb.Segment}" GroupName="ProductArchive" IsChecked="{Binding ShowArchived}">
+                        <TextBlock><Run Text="Archived" /> <Run Text="{Binding ArchivedCount, Mode=OneWay}" Foreground="{DynamicResource Hb.TextTertiary}" /></TextBlock>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <Border Style="{StaticResource Hb.Card}" Padding="0" Margin="0,0,0,24" Visibility="{Binding HasAny, Converter={StaticResource Visible}}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Height="40" Margin="16,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="170" />
+                            <ColumnDefinition Width="40" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Hb.Text.Overline}" Text="ITEM" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text.Overline}" Text="CATEGORY" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text.Overline}" Text="TAX" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3" Style="{StaticResource Hb.Text.Overline}" Text="PRICE" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        <Border Grid.ColumnSpan="5" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Hb.Divider}" Margin="-16,0" />
+                    </Grid>
+                    <Grid>
+                        <ListBox Style="{StaticResource Hb.ListBox}" ItemsSource="{Binding RowsView}" ItemContainerStyle="{StaticResource Hb.ListRow}"
+                                 MouseDoubleClick="Rows_MouseDoubleClick" KeyDown="Rows_KeyDown">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ProductRow}">
+                                    <Grid MinHeight="40" ContextMenu="{StaticResource RowMenu}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="160" />
+                                            <ColumnDefinition Width="160" />
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="40" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Product.Name}" />
+                                            <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Product.Description}"
+                                                       Visibility="{Binding Product.Description, Converter={StaticResource Visible}}" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource Hb.Tag}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0"
+                                                Visibility="{Binding Product.Category, Converter={StaticResource Visible}}">
+                                            <TextBlock Text="{Binding Product.Category}" FontSize="11.5" Foreground="{DynamicResource Hb.TextSecondary}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text.Secondary}" Text="{Binding TaxText}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding PriceText}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                        <Button Grid.Column="4" Style="{StaticResource Hb.Button.Icon}" Width="30" Height="30" FontSize="14" Content="&#xE712;"
+                                                HorizontalAlignment="Right" ToolTip="More actions" Click="More_Click" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,40" Visibility="{Binding HasVisible, Converter={StaticResource Collapsed}}">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE721;" FontSize="26" Foreground="{DynamicResource Hb.TextTertiary}" />
+                            <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Nothing here" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                            <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="Try another search, category or the other tab." HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <c:EmptyState Glyph="&#xE7BF;" Title="Build your product library"
+                          Message="Add the products and services you sell — with prices, units and tax — and reuse them on every invoice and estimate."
+                          ActionText="Add your first item" ActionCommand="{Binding AddCommand}"
+                          Visibility="{Binding HasAny, Converter={StaticResource Collapsed}}" Margin="0,40,0,0" VerticalAlignment="Top" />
+        </Grid>
+    </Grid>
+</UserControl>

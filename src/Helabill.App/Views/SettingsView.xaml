@@ -1,1 +1,689 @@
-<UserControl x:Class="Helabill.App.Views.SettingsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Grid /></UserControl>
+<UserControl x:Class="Helabill.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:Helabill.App.Controls"
+             xmlns:vm="clr-namespace:Helabill.App.ViewModels"
+             xmlns:m="clr-namespace:Helabill.Core.Models;assembly=Helabill.Core"
+             xmlns:s="clr-namespace:Helabill.Core.Services;assembly=Helabill.Core"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
+
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text.Label}">
+            <Setter Property="Margin" Value="0,14,0,6" />
+        </Style>
+        <Style x:Key="Section" TargetType="StackPanel">
+            <Setter Property="c:Motion.FadeIn" Value="True" />
+        </Style>
+        <Style x:Key="Help" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text.Caption}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="TextTrimming" Value="None" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="28,6,28,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Hb.Text.PageTitle}" Text="Settings" />
+                <TextBlock Style="{StaticResource Hb.Text.Secondary}" Margin="0,2,0,0" Text="{Binding Profile.Name, StringFormat='Settings for {0}'}" />
+            </StackPanel>
+            <Button Style="{StaticResource Hb.Button.Primary}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Command="{Binding SaveCommand}" ToolTip="Save (Ctrl+S)">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE74E;" FontSize="13" />
+                    <TextBlock Text="Save changes" Margin="8,0,0,0" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="230" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Section nav -->
+            <ListBox Style="{StaticResource Hb.ListBox}" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection}" VerticalAlignment="Top">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                        <Setter Property="Margin" Value="0,0,0,2" />
+                        <Setter Property="Foreground" Value="{DynamicResource Hb.TextSecondary}" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd" CornerRadius="8" Padding="12,9" Background="Transparent">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hb.Hover}" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hb.AccentSoft}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource Hb.AccentText}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:SettingsNavItem}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="{Binding Glyph}" FontSize="14" Width="20"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                            <TextBlock Text="{Binding Title}" Margin="10,0,0,0" FontWeight="SemiBold" FontSize="13"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Grid Margin="0,0,0,32" MaxWidth="820" HorizontalAlignment="Left">
+
+                    <!-- ===================== Business profile ===================== -->
+                    <StackPanel Style="{StaticResource Section}" Visibility="{Binding SelectedSection.Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Business}">
+                        <Border Style="{StaticResource Hb.Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Logo &amp; brand" />
+                                <Grid Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="120" Height="80" CornerRadius="10" BorderBrush="{DynamicResource Hb.BorderStrong}" BorderThickness="1"
+                                            Background="{DynamicResource Hb.SurfaceAlt}">
+                                        <Grid>
+                                            <Image Source="{Binding Logo, Converter={StaticResource BytesToImage}}" Stretch="Uniform" Margin="8" />
+                                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xEB9F;" FontSize="22" Foreground="{DynamicResource Hb.TextTertiary}"
+                                                       Visibility="{Binding Logo, Converter={StaticResource Collapsed}}" />
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="Choose logo…" Command="{Binding ChooseLogoCommand}" Margin="0,0,8,0" />
+                                            <Button Style="{StaticResource Hb.Button.Subtle}" Content="Remove" Command="{Binding RemoveLogoCommand}"
+                                                    Visibility="{Binding Logo, Converter={StaticResource Visible}}" />
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource Help}" Text="PNG or JPG, under 2 MB. A wide logo on a transparent background looks best." />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Brand color (used on invoices)" />
+                                <StackPanel Orientation="Horizontal">
+                                    <ItemsControl ItemsSource="{Binding AccentSwatches}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Width="26" Height="26" Margin="0,0,8,0" ToolTip="{Binding}"
+                                                        Command="{Binding DataContext.SetBrandColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Grid>
+                                                                <Ellipse Fill="{Binding Converter={StaticResource HexToBrush}}" />
+                                                                <TextBlock x:Name="Tick" Style="{StaticResource Hb.Icon}" Text="&#xE73E;" FontSize="11" Foreground="White" Opacity="0" />
+                                                            </Grid>
+                                                            <ControlTemplate.Triggers>
+                                                                <DataTrigger Value="True">
+                                                                    <DataTrigger.Binding>
+                                                                        <MultiBinding Converter="{StaticResource MultiEquals}">
+                                                                            <Binding />
+                                                                            <Binding Path="DataContext.Profile.BrandColor" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                                                        </MultiBinding>
+                                                                    </DataTrigger.Binding>
+                                                                    <Setter TargetName="Tick" Property="Opacity" Value="1" />
+                                                                </DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBox Width="110" Text="{Binding Profile.BrandColor, UpdateSourceTrigger=LostFocus}" c:Field.Placeholder="#4F46E5" c:Field.CommitOnEnter="True" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Hb.Card}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Business details" />
+                                <TextBlock Style="{StaticResource Help}" Text="Shown on every invoice and estimate." />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Business name" />
+                                <TextBox Text="{Binding Profile.Name}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Email" />
+                                        <TextBox Text="{Binding Profile.Email}" c:Field.Icon="&#xE715;" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Website" />
+                                        <TextBox Text="{Binding Profile.Website}" c:Field.Icon="&#xE774;" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Phone" />
+                                        <TextBox Text="{Binding Profile.Phone}" c:Field.Icon="&#xE717;" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Tax / VAT number" />
+                                        <TextBox Text="{Binding Profile.TaxId}" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Address" />
+                                <TextBox Style="{StaticResource Hb.TextBox.Multiline}" Text="{Binding Profile.Address}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Hb.Card}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Getting paid" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Bank details" />
+                                <TextBox Style="{StaticResource Hb.TextBox.Multiline}" Text="{Binding Profile.BankDetails}"
+                                         c:Field.Placeholder="Bank, branch, account name and number" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Payment instructions" />
+                                <TextBox Style="{StaticResource Hb.TextBox.Multiline}" Text="{Binding Profile.PaymentInstructions}"
+                                         c:Field.Placeholder="e.g. Please include the invoice number as the payment reference." />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ===================== Invoicing ===================== -->
+                    <StackPanel Style="{StaticResource Section}" Visibility="{Binding SelectedSection.Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Invoicing}">
+                        <Border Style="{StaticResource Hb.Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Defaults" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Default currency" />
+                                        <ComboBox ItemsSource="{Binding CurrencyOptions}" SelectedItem="{Binding DefaultCurrency}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type m:CurrencyInfo}">
+                                                    <TextBlock><Run Text="{Binding Code, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding Name, Mode=OneWay}" Foreground="{DynamicResource Hb.TextSecondary}" /></TextBlock>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Payment terms (days)" />
+                                        <TextBox Text="{Binding Profile.DefaultPaymentTermsDays}" c:Field.SelectAllOnFocus="True" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Estimates valid for (days)" />
+                                        <TextBox Text="{Binding Profile.DefaultEstimateValidityDays}" c:Field.SelectAllOnFocus="True" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Default template" />
+                                <ComboBox ItemsSource="{Binding TemplateOptions}" SelectedItem="{Binding Profile.DefaultTemplate}" Width="240" HorizontalAlignment="Left" />
+                                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                    <CheckBox Style="{StaticResource Hb.Switch}" IsChecked="{Binding Profile.PricesIncludeTax}" />
+                                    <TextBlock Style="{StaticResource Hb.Text}" Text="Prices include tax by default" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Hb.Card}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Numbering" />
+                                <TextBlock Style="{StaticResource Help}" Text="Numbers are assigned automatically when a document is first saved. Numbers already in use are skipped." />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Invoice prefix" />
+                                        <TextBox Text="{Binding Profile.InvoicePrefix, UpdateSourceTrigger=PropertyChanged}" TextChanged="Numbering_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Next invoice no." />
+                                        <TextBox Text="{Binding Profile.NextInvoiceNumber, UpdateSourceTrigger=PropertyChanged}" TextChanged="Numbering_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Estimate prefix" />
+                                        <TextBox Text="{Binding Profile.EstimatePrefix, UpdateSourceTrigger=PropertyChanged}" TextChanged="Numbering_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Next estimate no." />
+                                        <TextBox Text="{Binding Profile.NextEstimateNumber, UpdateSourceTrigger=PropertyChanged}" TextChanged="Numbering_Changed" />
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                    <TextBlock Style="{StaticResource Hb.Text.Label}" Text="Digits" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <ComboBox Width="80" ItemsSource="{Binding PaddingOptions}" SelectedItem="{Binding Profile.NumberPadding}" SelectionChanged="Numbering_Changed" />
+                                    <TextBlock Style="{StaticResource Hb.Text.Secondary}" VerticalAlignment="Center" Margin="20,0,0,0">
+                                        <Run Text="Next:" /> <Run Text="{Binding InvoiceNumberPreview, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Hb.Text}" />
+                                        <Run Text=" · " /> <Run Text="{Binding EstimateNumberPreview, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Hb.Text}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Hb.Card}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Default text" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Notes" />
+                                <TextBox Style="{StaticResource Hb.TextBox.Multiline}" Text="{Binding Profile.DefaultNotes}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Terms &amp; conditions" />
+                                <TextBox Style="{StaticResource Hb.TextBox.Multiline}" Text="{Binding Profile.DefaultTerms}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Late fee note" />
+                                <TextBox Text="{Binding Profile.DefaultLateFeeNote}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ===================== Taxes ===================== -->
+                    <StackPanel Style="{StaticResource Section}" Visibility="{Binding SelectedSection.Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Taxes}">
+                        <Border Style="{StaticResource Hb.Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Tax rates" />
+                                <TextBlock Style="{StaticResource Help}" Text="The default tax is applied to new line items. Edit names and rates inline, then save." />
+                                <ItemsControl ItemsSource="{Binding TaxRates}" Margin="0,12,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type m:TaxRate}">
+                                            <Grid Margin="0,0,0,8" c:Motion.Stagger="True">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="110" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox Text="{Binding Name}" c:Field.Placeholder="Name" />
+                                                <TextBox Grid.Column="1" Margin="8,0,0,0" TextAlignment="Right" c:Field.SelectAllOnFocus="True"
+                                                         Text="{Binding Rate, Converter={StaticResource DecimalText}, ConverterParameter='0.###'}" c:Field.Icon="%" />
+                                                <Button Grid.Column="2" Margin="8,0,0,0" Command="{Binding DataContext.MakeDefaultTaxCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource Hb.Button.Subtle}">
+                                                            <Setter Property="Content" Value="Make default" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                                    <Setter Property="Content" Value="✓ Default" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Hb.Success}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Grid.Column="3" Style="{StaticResource Hb.Button.Icon}" Content="&#xE74D;" FontSize="13" ToolTip="Delete"
+                                                        Command="{Binding DataContext.DeleteTaxCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border Height="1" Background="{DynamicResource Hb.Divider}" Margin="0,8,0,12" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding NewTaxName, UpdateSourceTrigger=PropertyChanged}" c:Field.Placeholder="New tax name, e.g. VAT" />
+                                    <TextBox Grid.Column="1" Margin="8,0,0,0" TextAlignment="Right" c:Field.SelectAllOnFocus="True" c:Field.Icon="%"
+                                             Text="{Binding NewTaxRate, Converter={StaticResource DecimalText}, ConverterParameter='0.###'}" />
+                                    <Button Grid.Column="2" Margin="8,0,0,0" Content="Add tax" Command="{Binding AddTaxCommand}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ===================== Email ===================== -->
+                    <StackPanel Style="{StaticResource Section}" Visibility="{Binding SelectedSection.Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Email}">
+                        <Border Style="{StaticResource Hb.Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Sending email (SMTP)" />
+                                <TextBlock Style="{StaticResource Help}"
+                                           Text="Optional. Without SMTP, Helabill opens your default mail app with the message ready and the PDF saved for attaching. Your password is encrypted for your Windows account." />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="110" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="SMTP server" />
+                                        <TextBox Text="{Binding Smtp.Host}" c:Field.Placeholder="smtp.gmail.com" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Port" />
+                                        <TextBox Text="{Binding Smtp.Port}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="User name" />
+                                        <TextBox Text="{Binding Smtp.UserName}" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="From address" />
+                                        <TextBox Text="{Binding Smtp.FromAddress}" c:Field.Placeholder="you@yourbusiness.com" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="Password / app password" />
+                                        <PasswordBox x:Name="SmtpPasswordBox" PasswordChanged="SmtpPassword_Changed" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="From name" />
+                                        <TextBox Text="{Binding Smtp.FromName}" c:Field.Placeholder="{Binding Profile.Name}" />
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                    <CheckBox Style="{StaticResource Hb.Switch}" IsChecked="{Binding Smtp.UseSsl}" />
+                                    <TextBlock Style="{StaticResource Hb.Text}" Text="Use SSL / TLS" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                                    <Button Style="{StaticResource Hb.Button.Primary}" Content="Save email settings" Command="{Binding SaveEmailCommand}" Margin="0,0,8,0" />
+                                    <Button Content="Send test email" Command="{Binding SendTestEmailCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Hb.Card}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Email templates" />
+                                <TextBlock Style="{StaticResource Help}"
+                                           Text="Placeholders: {Number} {ClientName} {ClientCompany} {BusinessName} {Total} {BalanceDue} {IssueDate} {DueDate} {DocumentType}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Invoice subject" />
+                                <TextBox Text="{Binding Profile.EmailInvoiceSubject}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Invoice message" />
+                                <TextBox Style="{StaticResource Hb.TextBox.Multiline}" MinHeight="110" Text="{Binding Profile.EmailInvoiceBody}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Estimate subject" />
+                                <TextBox Text="{Binding Profile.EmailEstimateSubject}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Estimate message" />
+                                <TextBox Style="{StaticResource Hb.TextBox.Multiline}" MinHeight="110" Text="{Binding Profile.EmailEstimateBody}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ===================== Appearance ===================== -->
+                    <StackPanel Style="{StaticResource Section}" Visibility="{Binding SelectedSection.Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Appearance}">
+                        <Border Style="{StaticResource Hb.Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Theme" />
+                                <UniformGrid Columns="3" Margin="0,14,0,0">
+                                    <RadioButton GroupName="Theme" Margin="0,0,10,0" IsChecked="{Binding ThemeChoice, Converter={StaticResource Equals}, ConverterParameter=Light}">
+                                        <RadioButton.Template>
+                                            <ControlTemplate TargetType="RadioButton">
+                                                <Border x:Name="Bd" CornerRadius="10" BorderThickness="2" BorderBrush="{DynamicResource Hb.Border}" Padding="10" Cursor="Hand" Background="{DynamicResource Hb.Surface}">
+                                                    <StackPanel>
+                                                        <Border Height="70" CornerRadius="6" Background="#F5F6F8" BorderBrush="#E4E7EC" BorderThickness="1">
+                                                            <Grid Margin="8">
+                                                                <Border Width="26" HorizontalAlignment="Left" CornerRadius="3" Background="#FFFFFF" />
+                                                                <Border Margin="34,0,0,30" CornerRadius="3" Background="#FFFFFF" />
+                                                                <Border Margin="34,28,40,0" CornerRadius="3" Background="#FFFFFF" />
+                                                            </Grid>
+                                                        </Border>
+                                                        <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="Light" Margin="2,8,0,0" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Hb.Accent}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </RadioButton.Template>
+                                    </RadioButton>
+                                    <RadioButton GroupName="Theme" Margin="0,0,10,0" IsChecked="{Binding ThemeChoice, Converter={StaticResource Equals}, ConverterParameter=Dark}">
+                                        <RadioButton.Template>
+                                            <ControlTemplate TargetType="RadioButton">
+                                                <Border x:Name="Bd" CornerRadius="10" BorderThickness="2" BorderBrush="{DynamicResource Hb.Border}" Padding="10" Cursor="Hand" Background="{DynamicResource Hb.Surface}">
+                                                    <StackPanel>
+                                                        <Border Height="70" CornerRadius="6" Background="#0F1115" BorderBrush="#2B3039" BorderThickness="1">
+                                                            <Grid Margin="8">
+                                                                <Border Width="26" HorizontalAlignment="Left" CornerRadius="3" Background="#1A1D23" />
+                                                                <Border Margin="34,0,0,30" CornerRadius="3" Background="#1A1D23" />
+                                                                <Border Margin="34,28,40,0" CornerRadius="3" Background="#1A1D23" />
+                                                            </Grid>
+                                                        </Border>
+                                                        <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="Dark" Margin="2,8,0,0" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Hb.Accent}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </RadioButton.Template>
+                                    </RadioButton>
+                                    <RadioButton GroupName="Theme" IsChecked="{Binding ThemeChoice, Converter={StaticResource Equals}, ConverterParameter=System}">
+                                        <RadioButton.Template>
+                                            <ControlTemplate TargetType="RadioButton">
+                                                <Border x:Name="Bd" CornerRadius="10" BorderThickness="2" BorderBrush="{DynamicResource Hb.Border}" Padding="10" Cursor="Hand" Background="{DynamicResource Hb.Surface}">
+                                                    <StackPanel>
+                                                        <Grid Height="70">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition />
+                                                                <ColumnDefinition />
+                                                            </Grid.ColumnDefinitions>
+                                                            <Border CornerRadius="6,0,0,6" Background="#F5F6F8" BorderBrush="#E4E7EC" BorderThickness="1,1,0,1" />
+                                                            <Border Grid.Column="1" CornerRadius="0,6,6,0" Background="#0F1115" BorderBrush="#2B3039" BorderThickness="0,1,1,1" />
+                                                        </Grid>
+                                                        <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="Match Windows" Margin="2,8,0,0" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Hb.Accent}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </RadioButton.Template>
+                                    </RadioButton>
+                                </UniformGrid>
+
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Accent color" Margin="0,22,0,8" />
+                                <StackPanel Orientation="Horizontal">
+                                    <ItemsControl ItemsSource="{Binding AccentSwatches}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Width="30" Height="30" Margin="0,0,8,0" ToolTip="{Binding}"
+                                                        Command="{Binding DataContext.SetAccentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Grid Cursor="Hand">
+                                                                <Ellipse Fill="{Binding Converter={StaticResource HexToBrush}}" />
+                                                                <TextBlock x:Name="Tick" Style="{StaticResource Hb.Icon}" Text="&#xE73E;" FontSize="12" Foreground="White" Opacity="0" />
+                                                            </Grid>
+                                                            <ControlTemplate.Triggers>
+                                                                <DataTrigger Value="True">
+                                                                    <DataTrigger.Binding>
+                                                                        <MultiBinding Converter="{StaticResource MultiEquals}">
+                                                                            <Binding />
+                                                                            <Binding Path="DataContext.AccentHex" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                                                        </MultiBinding>
+                                                                    </DataTrigger.Binding>
+                                                                    <Setter TargetName="Tick" Property="Opacity" Value="1" />
+                                                                </DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBox Width="110" Text="{Binding AccentHex, UpdateSourceTrigger=PropertyChanged}" Margin="8,0,8,0" />
+                                    <Button Content="Apply" Command="{Binding ApplyCustomAccentCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ===================== Backup ===================== -->
+                    <StackPanel Style="{StaticResource Section}" Visibility="{Binding SelectedSection.Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Backup}">
+                        <Border Style="{StaticResource Hb.Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Margin="0,0,260,0">
+                                        <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Backups" />
+                                        <TextBlock Style="{StaticResource Help}"
+                                                   Text="Helabill makes an automatic backup once a day and keeps the latest 14. Copy a backup to a USB drive or cloud folder for extra safety." />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                        <Button Content="Save a copy…" Command="{Binding BackupToCommand}" Margin="0,0,8,0" />
+                                        <Button Style="{StaticResource Hb.Button.Primary}" Content="Back up now" Command="{Binding BackupNowCommand}" />
+                                    </StackPanel>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Backups}" Margin="0,14,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type s:BackupInfo}">
+                                            <Grid Height="46" c:Motion.Stagger="True">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE81C;" FontSize="15" Foreground="{DynamicResource Hb.TextSecondary}" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                    <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding CreatedAt, Converter={StaticResource DateText}, ConverterParameter='dddd, dd MMM yyyy · HH:mm'}" />
+                                                    <TextBlock Style="{StaticResource Hb.Text.Caption}">
+                                                        <Run Text="{Binding Size, Mode=OneWay, Converter={StaticResource FileSize}}" />
+                                                        <Run Text="· automatic" Foreground="{DynamicResource Hb.TextTertiary}">
+                                                            <Run.Style>
+                                                                <Style TargetType="Run">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsAutomatic}" Value="False">
+                                                                            <Setter Property="Text" Value="· manual" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Run.Style>
+                                                        </Run>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <Button Grid.Column="2" Style="{StaticResource Hb.Button.Link}" Content="Restore…"
+                                                        Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                <Border Grid.ColumnSpan="4" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Hb.Divider}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="No backups yet." Margin="0,12,0,0"
+                                           Visibility="{Binding Backups.Count, Converter={StaticResource Collapsed}}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                    <Button Style="{StaticResource Hb.Button.Subtle}" Content="Restore from a file…" Command="{Binding RestoreFromFileCommand}" Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource Hb.Button.Subtle}" Content="Open backup folder" Command="{Binding OpenBackupFolderCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Hb.Card}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Your data" />
+                                <TextBlock Style="{StaticResource Help}" Text="Everything is stored in a single SQLite database on this computer. Nothing is sent anywhere." />
+                                <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="{Binding DataFolder}" Margin="0,10,0,0" TextWrapping="Wrap" TextTrimming="None" />
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Content="Open data folder" Command="{Binding OpenDataFolderCommand}" Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource Hb.Button.Subtle}" Content="Load sample data" Command="{Binding LoadSampleDataCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ===================== Businesses ===================== -->
+                    <StackPanel Style="{StaticResource Section}" Visibility="{Binding SelectedSection.Section, Converter={StaticResource EqualsVisible}, ConverterParameter=Businesses}">
+                        <Border Style="{StaticResource Hb.Card}">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Margin="0,0,160,0">
+                                        <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Business profiles" />
+                                        <TextBlock Style="{StaticResource Help}" Text="Run several businesses from one app. Each has its own clients, products, documents, numbering and branding." />
+                                    </StackPanel>
+                                    <Button Style="{StaticResource Hb.Button.Primary}" Content="Add business" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding AddBusinessCommand}" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding AllBusinesses}" Margin="0,14,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type m:BusinessProfile}">
+                                            <Grid Height="56" c:Motion.Stagger="True">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="36" Height="36" CornerRadius="9" Background="{Binding BrandColor, Converter={StaticResource HexToBrush}}">
+                                                    <TextBlock Text="{Binding Name, Converter={StaticResource Initials}}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                    <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Name}" />
+                                                    <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding DefaultCurrency}" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                    <Border Style="{StaticResource Hb.Tag}" Background="{DynamicResource Hb.SuccessSoft}" BorderThickness="0" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                        <Border.Visibility>
+                                                            <MultiBinding Converter="{StaticResource MultiEquals}">
+                                                                <Binding Path="Id" />
+                                                                <Binding Path="DataContext.CurrentBusinessId" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                                            </MultiBinding>
+                                                        </Border.Visibility>
+                                                        <TextBlock Text="Current" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Hb.Success}" />
+                                                    </Border>
+                                                    <Button Style="{StaticResource Hb.Button.Link}" Content="Switch"
+                                                            Command="{Binding DataContext.SwitchToBusinessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                    <Button Style="{StaticResource Hb.Button.Icon}" Content="&#xE74D;" FontSize="13" ToolTip="Delete business"
+                                                            Command="{Binding DataContext.DeleteBusinessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                                <Border Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Hb.Divider}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ===================== About ===================== -->
+                    <StackPanel Style="{StaticResource Section}" Visibility="{Binding SelectedSection.Section, Converter={StaticResource EqualsVisible}, ConverterParameter=About}">
+                        <Border Style="{StaticResource Hb.Card}" Padding="28,24">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Source="/Assets/logo.png" Width="48" Height="48" />
+                                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource Hb.Text.Title}" Text="Helabill" />
+                                        <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="{Binding AppVersion}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Hb.Text.Secondary}" Margin="0,16,0,0" TextWrapping="Wrap" TextTrimming="None"
+                                           Text="Create beautiful invoices. Get paid faster. Stay in control. Offline-first invoicing, estimates and client management for freelancers and small businesses." />
+                                <TextBlock Style="{StaticResource Help}" Margin="0,14,0,0"
+                                           Text="Keyboard: Ctrl+N new invoice · Ctrl+Shift+N new estimate · Ctrl+K search · Ctrl+S save · Ctrl+P print · Ctrl+Enter add line · Alt+Left back" />
+                                <TextBlock Style="{StaticResource Help}" Margin="0,10,0,0" Text="PDF rendering by QuestPDF (Community license). Data stored locally with SQLite." />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

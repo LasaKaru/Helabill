@@ -1,1 +1,66 @@
-<UserControl x:Class="Helabill.App.Views.Dialogs.RevisionHistoryDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Grid /></UserControl>
+<UserControl x:Class="Helabill.App.Views.Dialogs.RevisionHistoryDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:Helabill.App.Controls"
+             xmlns:vm="clr-namespace:Helabill.App.ViewModels"
+             xmlns:dlg="clr-namespace:Helabill.App.ViewModels.Dialogs"
+             xmlns:m="clr-namespace:Helabill.Core.Models;assembly=Helabill.Core"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance dlg:RevisionHistoryDialogViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text.Label}">
+            <Setter Property="Margin" Value="0,12,0,6" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hb.Text.Title}" FontSize="18" Text="{Binding Title}" Margin="24,20,24,4" />
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hb.SurfaceAlt}" BorderBrush="{DynamicResource Hb.Divider}" BorderThickness="0,1,0,0"
+                CornerRadius="0,0,12,12" Padding="24,14">
+            <Grid>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Close" Command="{Binding CancelCommand}" Margin="0,0,8,0" IsCancel="True" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Margin="24,0,24,12" CornerRadius="8" Padding="12,8" Background="{DynamicResource Hb.DangerSoft}"
+                Visibility="{Binding Error, Converter={StaticResource Visible}, FallbackValue=Collapsed}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE783;" FontSize="13" Foreground="{DynamicResource Hb.Danger}" />
+                <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Hb.Danger}" Margin="8,0,0,0" TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,4,24,20">
+                <TextBlock Style="{StaticResource Hb.Text.Secondary}" TextWrapping="Wrap" TextTrimming="None" Margin="0,4,0,10"
+                           Text="Each time a saved estimate's content changes, the previous version is kept. Restoring loads it into the editor — save to keep it." />
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type dlg:RevisionItem}">
+                            <Grid Height="52" c:Motion.Stagger="True">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource Hb.SurfaceAlt}" BorderBrush="{DynamicResource Hb.Border}" BorderThickness="1">
+                                    <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE81C;" FontSize="13" Foreground="{DynamicResource Hb.TextSecondary}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Label}" />
+                                    <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Detail}" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Style="{StaticResource Hb.Button.Link}" Content="Restore"
+                                        Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                <Border Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Hb.Divider}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="No earlier versions yet." Margin="0,12,0,0"
+                           Visibility="{Binding Items.Count, Converter={StaticResource Collapsed}}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

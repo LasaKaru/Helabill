@@ -112,3 +112,27 @@ public static class Hover
         s.BeginAnimation(DropShadowEffect.OpacityProperty, new DoubleAnimation(on ? BaseOpacity * 2.2 : BaseOpacity, Fast) { EasingFunction = Ease });
     }
 }
+
+/// <summary>
+/// Lets a nested list that never scrolls itself (it sits inside a page ScrollViewer) pass mouse-wheel input to the page,
+/// so hovering a list does not "trap" scrolling.
+/// </summary>
+public static class Wheel
+{
+    public static readonly DependencyProperty BubbleProperty = DependencyProperty.RegisterAttached(
+        "Bubble", typeof(bool), typeof(Wheel), new PropertyMetadata(false, (d, e) =>
+        {
+            if (d is UIElement ui && (bool)e.NewValue) ui.PreviewMouseWheel += OnPreviewMouseWheel;
+        }));
+
+    public static bool GetBubble(DependencyObject d) => (bool)d.GetValue(BubbleProperty);
+    public static void SetBubble(DependencyObject d, bool value) => d.SetValue(BubbleProperty, value);
+
+    private static void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (e.Handled || sender is not UIElement element) return;
+        e.Handled = true;
+        var parent = System.Windows.Media.VisualTreeHelper.GetParent(element) as UIElement;
+        parent?.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent, Source = sender });
+    }
+}

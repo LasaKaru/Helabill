@@ -1,2 +1,10 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
 namespace Helabill.App.Views.Dialogs;
-public partial class ProductEditorDialog : System.Windows.Controls.UserControl { public ProductEditorDialog() => InitializeComponent(); }
+
+public partial class ProductEditorDialog : UserControl
+{
+    public ProductEditorDialog() => InitializeComponent();
+}

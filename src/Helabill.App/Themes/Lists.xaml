@@ -164,6 +164,72 @@
         </Setter>
     </Style>
 
+    <!-- Toggleable chip used for tag / category filters (click a selected chip again to clear) -->
+    <Style x:Key="Hb.ChipItem" TargetType="ListBoxItem">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Hb.TextSecondary}" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Grid>
+                        <Border x:Name="Bg" CornerRadius="15" Background="{DynamicResource Hb.Surface}" BorderBrush="{DynamicResource Hb.Border}" BorderThickness="1" />
+                        <Border x:Name="Sel" CornerRadius="15" Background="{DynamicResource Hb.AccentSoft}" BorderBrush="{DynamicResource Hb.Accent}" BorderThickness="1" Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Hb.SurfaceAlt}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Sel" Property="Opacity" Value="1" />
+                            <Setter Property="Foreground" Value="{DynamicResource Hb.AccentText}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Hb.ChipList" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource Hb.ChipItem}" />
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <!-- An empty string is the "All" option -->
+                <DataTemplate>
+                    <TextBlock x:Name="Text" Text="{Binding}" />
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding}" Value="">
+                            <Setter TargetName="Text" Property="Text" Value="All" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Plain container for card grids (no row chrome) -->
     <Style x:Key="Hb.PlainItem" TargetType="ListBoxItem">
         <Setter Property="Padding" Value="0" />

@@ -1,1 +1,89 @@
-<UserControl x:Class="Helabill.App.Views.Dialogs.SendDocumentDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Grid /></UserControl>
+<UserControl x:Class="Helabill.App.Views.Dialogs.SendDocumentDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:Helabill.App.Controls"
+             xmlns:vm="clr-namespace:Helabill.App.ViewModels"
+             xmlns:dlg="clr-namespace:Helabill.App.ViewModels.Dialogs"
+             xmlns:m="clr-namespace:Helabill.Core.Models;assembly=Helabill.Core"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance dlg:SendDocumentDialogViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text.Label}">
+            <Setter Property="Margin" Value="0,12,0,6" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hb.Text.Title}" FontSize="18" Text="{Binding Title}" Margin="24,20,24,4" />
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hb.SurfaceAlt}" BorderBrush="{DynamicResource Hb.Divider}" BorderThickness="0,1,0,0"
+                CornerRadius="0,0,12,12" Padding="24,14">
+            <Grid>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0" IsCancel="True" />
+                    <Button Content="Open in mail app" Command="{Binding OpenMailAppCommand}" Margin="0,0,8,0" Click="Commit_Click">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Hb.Button}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SmtpConfigured}" Value="False">
+                                        <Setter Property="Background" Value="{DynamicResource Hb.Accent}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Hb.Accent}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Hb.OnAccent}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Style="{StaticResource Hb.Button.Primary}" Command="{Binding SendSmtpCommand}" IsDefault="True" Click="Commit_Click"
+                            Visibility="{Binding SmtpConfigured, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE724;" FontSize="13" />
+                            <TextBlock Text="Send" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Margin="24,0,24,12" CornerRadius="8" Padding="12,8" Background="{DynamicResource Hb.DangerSoft}"
+                Visibility="{Binding Error, Converter={StaticResource Visible}, FallbackValue=Collapsed}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE783;" FontSize="13" Foreground="{DynamicResource Hb.Danger}" />
+                <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Hb.Danger}" Margin="8,0,0,0" TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,4,24,20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="To" />
+                        <TextBox Text="{Binding To, UpdateSourceTrigger=PropertyChanged}" c:Field.Placeholder="client@example.com" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Cc" />
+                        <TextBox Text="{Binding Cc, UpdateSourceTrigger=PropertyChanged}" c:Field.Placeholder="Optional" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Subject" />
+                <TextBox Text="{Binding Subject, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Message" />
+                <TextBox Style="{StaticResource Hb.TextBox.Multiline}" MinHeight="150" Text="{Binding Body, UpdateSourceTrigger=PropertyChanged}" />
+                <Border CornerRadius="8" Background="{DynamicResource Hb.SurfaceAlt}" Padding="12,8" Margin="0,12,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xEA90;" FontSize="14" Foreground="{DynamicResource Hb.Danger}" />
+                        <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding PdfFileName}" Margin="10,0,0,0" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
+                <CheckBox Content="{Binding ExtrasText}" IsChecked="{Binding AttachExtras}" Margin="0,12,0,0" Visibility="{Binding HasExtras, Converter={StaticResource Visible}}" />
+                <CheckBox Content="Mark as sent" IsChecked="{Binding MarkAsSent}" Margin="0,10,0,0" />
+                <TextBlock Style="{StaticResource Hb.Text.Caption}" Margin="0,12,0,0" TextWrapping="Wrap" TextTrimming="None"
+                           Visibility="{Binding SmtpConfigured, Converter={StaticResource Collapsed}}"
+                           Text="Your mail app will open with this message. The PDF is saved and its folder opened so you can attach it. Set up SMTP in Settings → Email to send directly." />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

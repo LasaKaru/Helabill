@@ -1,2 +1,10 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
 namespace Helabill.App.Views.Dialogs;
-public partial class ConfirmDialog : System.Windows.Controls.UserControl { public ConfirmDialog() => InitializeComponent(); }
+
+public partial class ConfirmDialog : UserControl
+{
+    public ConfirmDialog() => InitializeComponent();
+}

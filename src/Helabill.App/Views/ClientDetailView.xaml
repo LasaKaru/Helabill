@@ -1,1 +1,309 @@
-<UserControl x:Class="Helabill.App.Views.ClientDetailView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Grid /></UserControl>
+<UserControl x:Class="Helabill.App.Views.ClientDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:Helabill.App.Controls"
+             xmlns:vm="clr-namespace:Helabill.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ClientDetailViewModel}">
+
+    <UserControl.Resources>
+        <!-- Compact document row used in the Invoices / Estimates tabs -->
+        <DataTemplate x:Key="DocRow" DataType="{x:Type vm:DocumentRow}">
+            <Grid Height="40">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="100" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Doc.Number}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Run Text="{Binding Doc.IssueDate, Mode=OneWay, Converter={StaticResource DateText}}" />
+                    <Run Text="{Binding Doc.Title, Mode=OneWay}" Foreground="{DynamicResource Hb.TextTertiary}" />
+                </TextBlock>
+                <TextBlock Grid.Column="2" Text="{Binding DueText}" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Hb.Text.Secondary}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsUrgent}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource Hb.Danger}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Grid.Column="3" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource Money}">
+                            <Binding Path="Doc.Total" />
+                            <Binding Path="Doc.Currency" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+                <c:StatusPill Grid.Column="4" Status="{Binding Doc.Status}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,6,28,32">
+
+            <!-- Header -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="56" Height="56" CornerRadius="28" Background="{Binding Client.Name, Converter={StaticResource NameToColor}}" c:Motion.FadeIn="True">
+                    <TextBlock Text="{Binding Client.Name, Converter={StaticResource Initials}}" Foreground="White" FontSize="20" FontWeight="Bold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource Hb.Text.PageTitle}" Text="{Binding Client.Name}" />
+                    <TextBlock Style="{StaticResource Hb.Text.Secondary}" Margin="0,2,0,0">
+                        <Run Text="{Binding Client.Company, Mode=OneWay}" /><Run Text="{Binding ClientSince, Mode=OneWay, StringFormat='  ·  {0}'}" Foreground="{DynamicResource Hb.TextTertiary}" />
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource Hb.Button.Icon}" Content="&#xE74D;" ToolTip="Delete client" Command="{Binding DeleteCommand}" Margin="0,0,4,0" />
+                    <Button Style="{StaticResource Hb.Button.Icon}" Content="&#xE70F;" ToolTip="Edit details" Command="{Binding EditCommand}" Margin="0,0,8,0" />
+                    <Button Command="{Binding StatementCommand}" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE9F9;" FontSize="13" />
+                            <TextBlock Text="Statement" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding RecordPaymentCommand}" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE8C7;" FontSize="13" />
+                            <TextBlock Text="Record payment" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding NewEstimateCommand}" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE7C3;" FontSize="13" />
+                            <TextBlock Text="New estimate" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Hb.Button.Primary}" Command="{Binding NewInvoiceCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE710;" FontSize="12" />
+                            <TextBlock Text="New invoice" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- KPIs -->
+            <UniformGrid Columns="4" Margin="-6,0,-6,16">
+                <Border Style="{StaticResource Hb.Card}" Margin="6,0" Padding="18,14" c:Motion.FadeIn="True">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Hb.Text.Label}" Text="Total billed" />
+                        <c:CountUpText Style="{StaticResource Hb.Text.Number}" FontSize="22" Value="{Binding Billed}" Currency="{Binding Currency}" Margin="0,4,0,0" />
+                        <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding InvoiceCount, StringFormat='{}{0} invoices'}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Hb.Card}" Margin="6,0" Padding="18,14" c:Motion.FadeIn="True" c:Motion.Delay="40">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Hb.Text.Label}" Text="Paid" />
+                        <c:CountUpText Style="{StaticResource Hb.Text.Number}" FontSize="22" Value="{Binding Paid}" Currency="{Binding Currency}" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource Hb.Success}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Hb.Card}" Margin="6,0" Padding="18,14" c:Motion.FadeIn="True" c:Motion.Delay="80">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Hb.Text.Label}" Text="Outstanding" />
+                        <c:CountUpText Style="{StaticResource Hb.Text.Number}" FontSize="22" Value="{Binding Outstanding}" Currency="{Binding Currency}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Hb.Card}" Margin="6,0" Padding="18,14" c:Motion.FadeIn="True" c:Motion.Delay="120">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Hb.Text.Label}" Text="Overdue" />
+                        <c:CountUpText Style="{StaticResource Hb.Text.Number}" FontSize="22" Value="{Binding Overdue}" Currency="{Binding Currency}" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource Hb.Danger}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Contact card -->
+                <Border Style="{StaticResource Hb.Card}" VerticalAlignment="Top" c:Motion.FadeIn="True" c:Motion.Delay="80">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Contact" Margin="0,0,0,12" />
+                        <Grid Margin="0,0,0,10" Visibility="{Binding Client.Email, Converter={StaticResource Visible}}">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE715;" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource Hb.TextTertiary}" />
+                            <Button Style="{StaticResource Hb.Button.Link}" Content="{Binding Client.Email}" Command="{Binding EmailCommand}" Margin="22,-5,0,0"
+                                    HorizontalAlignment="Left" Padding="0" />
+                        </Grid>
+                        <Grid Margin="0,0,0,10" Visibility="{Binding Client.Phone, Converter={StaticResource Visible}}">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE717;" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource Hb.TextTertiary}" />
+                            <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding Client.Phone}" Margin="22,0,0,0" />
+                        </Grid>
+                        <Grid Margin="0,0,0,10" Visibility="{Binding Client.Address, Converter={StaticResource Visible}}">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE707;" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource Hb.TextTertiary}" />
+                            <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding Client.Address}" Margin="22,0,0,0" TextWrapping="Wrap" TextTrimming="None" />
+                        </Grid>
+                        <Grid Margin="0,0,0,10" Visibility="{Binding Client.TaxId, Converter={StaticResource Visible}}">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE8EC;" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource Hb.TextTertiary}" />
+                            <TextBlock Style="{StaticResource Hb.Text}" Margin="22,0,0,0">
+                                <Run Text="Tax ID " Foreground="{DynamicResource Hb.TextSecondary}" /><Run Text="{Binding Client.TaxId, Mode=OneWay}" />
+                            </TextBlock>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE8C7;" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource Hb.TextTertiary}" />
+                            <TextBlock Style="{StaticResource Hb.Text}" Margin="22,0,0,0">
+                                <Run Text="Bills in " Foreground="{DynamicResource Hb.TextSecondary}" /><Run Text="{Binding Currency, Mode=OneWay}" FontWeight="SemiBold" />
+                            </TextBlock>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Client.TagList}" Margin="0,4,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Hb.Tag}">
+                                        <TextBlock Text="{Binding}" FontSize="11.5" Foreground="{DynamicResource Hb.TextSecondary}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Style="{StaticResource Hb.Button.Link}" Content="Edit details" HorizontalAlignment="Left" Margin="-6,6,0,0" Command="{Binding EditCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Tabs -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource Hb.SegmentHost}" HorizontalAlignment="Left" Margin="0,0,0,12">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Hb.Segment}" Content="Overview" GroupName="ClientTab"
+                                         IsChecked="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Overview}" />
+                            <RadioButton Style="{StaticResource Hb.Segment}" GroupName="ClientTab"
+                                         IsChecked="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Invoices}">
+                                <TextBlock><Run Text="Invoices" /> <Run Text="{Binding Invoices.Count, Mode=OneWay}" Foreground="{DynamicResource Hb.TextTertiary}" /></TextBlock>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource Hb.Segment}" GroupName="ClientTab"
+                                         IsChecked="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Estimates}">
+                                <TextBlock><Run Text="Estimates" /> <Run Text="{Binding Estimates.Count, Mode=OneWay}" Foreground="{DynamicResource Hb.TextTertiary}" /></TextBlock>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource Hb.Segment}" Content="Payments" GroupName="ClientTab"
+                                         IsChecked="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Payments}" />
+                            <RadioButton Style="{StaticResource Hb.Segment}" Content="Notes" GroupName="ClientTab"
+                                         IsChecked="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Notes}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Overview: activity -->
+                    <Border Style="{StaticResource Hb.Card}" Padding="0" Visibility="{Binding Tab, Converter={StaticResource EqualsVisible}, ConverterParameter=Overview}"
+                            c:Motion.FadeIn="True">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Hb.Text.Subtitle}" Text="Recent activity" Margin="20,18,20,8" />
+                            <ItemsControl ItemsSource="{Binding Activity}" Margin="0,0,0,10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:ActivityItem}">
+                                        <Grid Margin="20,6" c:Motion.Stagger="True">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource Hb.SurfaceAlt}" BorderBrush="{DynamicResource Hb.Border}" BorderThickness="1">
+                                                <TextBlock Style="{StaticResource Hb.Icon}" Text="{Binding Glyph}" FontSize="12" Foreground="{DynamicResource Hb.TextSecondary}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text}" Text="{Binding Message}" Margin="12,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text.Caption}" Text="{Binding Timestamp, Converter={StaticResource RelativeTime}}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="No activity yet. Create an invoice or estimate for this client to get started."
+                                       Margin="20,0,20,22" TextWrapping="Wrap" TextTrimming="None"
+                                       Visibility="{Binding Activity.Count, Converter={StaticResource Collapsed}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Invoices -->
+                    <Border Style="{StaticResource Hb.Card}" Padding="0" Visibility="{Binding Tab, Converter={StaticResource EqualsVisible}, ConverterParameter=Invoices}">
+                        <Grid>
+                            <ListBox Style="{StaticResource Hb.ListBox}" ItemsSource="{Binding Invoices}" ItemContainerStyle="{StaticResource Hb.ListRow}"
+                                     ItemTemplate="{StaticResource DocRow}" PreviewMouseLeftButtonUp="Doc_Click" c:Wheel.Bubble="True" />
+                            <StackPanel Margin="20,28" HorizontalAlignment="Center" Visibility="{Binding Invoices.Count, Converter={StaticResource Collapsed}}">
+                                <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="No invoices for this client yet." HorizontalAlignment="Center" />
+                                <Button Style="{StaticResource Hb.Button.Link}" Content="Create an invoice" Command="{Binding NewInvoiceCommand}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Estimates -->
+                    <Border Style="{StaticResource Hb.Card}" Padding="0" Visibility="{Binding Tab, Converter={StaticResource EqualsVisible}, ConverterParameter=Estimates}">
+                        <Grid>
+                            <ListBox Style="{StaticResource Hb.ListBox}" ItemsSource="{Binding Estimates}" ItemContainerStyle="{StaticResource Hb.ListRow}"
+                                     ItemTemplate="{StaticResource DocRow}" PreviewMouseLeftButtonUp="Doc_Click" c:Wheel.Bubble="True" />
+                            <StackPanel Margin="20,28" HorizontalAlignment="Center" Visibility="{Binding Estimates.Count, Converter={StaticResource Collapsed}}">
+                                <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="No estimates for this client yet." HorizontalAlignment="Center" />
+                                <Button Style="{StaticResource Hb.Button.Link}" Content="Create an estimate" Command="{Binding NewEstimateCommand}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Payments -->
+                    <Border Style="{StaticResource Hb.Card}" Padding="0" Visibility="{Binding Tab, Converter={StaticResource EqualsVisible}, ConverterParameter=Payments}">
+                        <Grid>
+                            <ItemsControl ItemsSource="{Binding Payments}" Margin="0,4">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:PaymentRow}">
+                                        <Grid Height="52" Margin="20,0" c:Motion.Stagger="True">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource Hb.SuccessSoft}">
+                                                <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE8C7;" FontSize="13" Foreground="{DynamicResource Hb.Success}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource Hb.Text}">
+                                                    <Run Text="{Binding Number, Mode=OneWay}" FontWeight="SemiBold" />
+                                                    <Run Text="·" Foreground="{DynamicResource Hb.TextTertiary}" />
+                                                    <Run Text="{Binding Payment.Method, Mode=OneWay, Converter={StaticResource PaymentMethodText}}" Foreground="{DynamicResource Hb.TextSecondary}" />
+                                                </TextBlock>
+                                                <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Payment.Date, Converter={StaticResource DateText}}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding AmountText}" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Hb.Success}" />
+                                            <Border Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Hb.Divider}" Margin="-20,0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Style="{StaticResource Hb.Text.Secondary}" Text="No payments recorded yet." Margin="20,28" HorizontalAlignment="Center"
+                                       Visibility="{Binding Payments.Count, Converter={StaticResource Collapsed}}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Notes -->
+                    <Border Style="{StaticResource Hb.Card}" Visibility="{Binding Tab, Converter={StaticResource EqualsVisible}, ConverterParameter=Notes}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="Private notes — never shown on invoices or estimates." Margin="0,0,0,8" />
+                            <TextBox Style="{StaticResource Hb.TextBox.Multiline}" MinHeight="180" Text="{Binding NotesText, UpdateSourceTrigger=PropertyChanged}"
+                                     c:Field.Placeholder="Preferences, contacts, delivery details, anything worth remembering…" />
+                            <Button Style="{StaticResource Hb.Button.Primary}" Content="Save notes" HorizontalAlignment="Right" Margin="0,10,0,0"
+                                    Command="{Binding SaveNotesCommand}" IsEnabled="{Binding NotesDirty}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

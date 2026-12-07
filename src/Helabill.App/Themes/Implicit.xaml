@@ -30,6 +30,7 @@
     <cv:RatioToStarConverter x:Key="RatioStarRemaining" Remaining="True" />
     <cv:FileSizeConverter x:Key="FileSize" />
     <cv:MultiEqualsConverter x:Key="MultiEquals" />
+    <cv:NotNullConverter x:Key="HasValue" />
 
     <!-- Implicit control styles -->
     <Style TargetType="Button" BasedOn="{StaticResource Hb.Button}" />
