@@ -1,0 +1,31 @@
+## .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+TestResults/
+*.trx
+artifacts/
+publish/
+AppPackages/
+BundleArtifacts/
+*.appx
+*.msix
+*.msixbundle
+
+## Rider / VS Code
+.idea/
+.vscode/
+
+## OS
+Thumbs.db
+.DS_Store
+
+## Local data
+*.db
+*.db-shm
+*.db-wal
