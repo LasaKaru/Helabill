@@ -57,8 +57,8 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Hb.Text.Title}" Text="Welcome to Helabill 👋" />
-                        <TextBlock Style="{StaticResource Hb.Text.Secondary}" Margin="0,6,0,0" TextWrapping="Wrap" TextTrimming="None" MaxWidth="640"
+                        <TextBlock Style="{StaticResource Hb.Text.Title}" Text="Welcome to Helabill" />
+                        <TextBlock Style="{StaticResource Hb.Text.Secondary}" Margin="0,6,0,0" TextWrapping="Wrap" TextTrimming="None" MaxWidth="640" HorizontalAlignment="Left"
                                    Text="Everything stays on this computer, works offline and is backed up automatically every day. Start by setting up your business details, then create your first invoice — or load sample data to look around." />
                         <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                             <Button Style="{StaticResource Hb.Button.Primary}" Content="Create your first invoice" Command="{Binding NewInvoiceCommand}" Margin="0,0,8,0" />
@@ -280,10 +280,10 @@
                                             <StackPanel>
                                                 <Grid>
                                                     <StackPanel Margin="0,0,100,0">
-                                                        <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Name}" />
+                                                        <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Name}" />
                                                         <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Detail}" />
                                                     </StackPanel>
-                                                    <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                                                    <TextBlock Style="{StaticResource Hb.Body}" Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Top" />
                                                 </Grid>
                                                 <Grid Height="6" Margin="0,8,0,0">
                                                     <Border CornerRadius="3" Background="{DynamicResource Hb.Skeleton}" />
@@ -343,12 +343,12 @@
                                             </Grid.ColumnDefinitions>
                                             <Border Grid.ColumnSpan="3" BorderBrush="{DynamicResource Hb.Divider}" BorderThickness="0,1,0,0" Margin="-20,0,-14,0" />
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding ClientName, TargetNullValue='No client'}" />
+                                                <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding ClientName, TargetNullValue='No client'}" />
                                                 <TextBlock Style="{StaticResource Hb.Text.Caption}">
                                                     <Run Text="{Binding Number, Mode=OneWay}" /><Run Text=" · due " /><Run Text="{Binding DueDate, Mode=OneWay, Converter={StaticResource DateText}}" />
                                                 </TextBlock>
                                             </StackPanel>
-                                            <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0">
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Hb.Body}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0">
                                                 <TextBlock.Text>
                                                     <MultiBinding Converter="{StaticResource Money}">
                                                         <Binding Path="BalanceDue" />
@@ -389,7 +389,7 @@
                                                     BorderBrush="{DynamicResource Hb.Border}" BorderThickness="1">
                                                 <TextBlock Style="{StaticResource Hb.Icon}" Text="{Binding Glyph}" FontSize="12" Foreground="{DynamicResource Hb.TextSecondary}" />
                                             </Border>
-                                            <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text}" Text="{Binding Message}" Margin="12,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Hb.Body}" Text="{Binding Message}" Margin="12,0" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text.Caption}" Text="{Binding Timestamp, Converter={StaticResource RelativeTime}}" VerticalAlignment="Center" />
                                         </Grid>
                                     </DataTemplate>

@@ -105,8 +105,8 @@ public sealed partial class SettingsViewModel : PageViewModel
 
     public override Task OnNavigatedToAsync(object? parameter)
     {
+        LoadTaxes();   // before LoadProfile: its snapshot includes the tax rates
         LoadProfile();
-        LoadTaxes();
         LoadBackups();
         LoadBusinesses();
         Smtp = _smtpStore.Load();
@@ -393,6 +393,7 @@ public sealed partial class SettingsViewModel : PageViewModel
         if (_ctx.Try(() => _seeder.Seed(_businesses.Get(_ctx.State.BusinessId)!)))
         {
             _ctx.State.RefreshBusiness();
+            LoadTaxes();
             LoadProfile();
             _ctx.State.NotifyDataChanged();
             _ctx.Toasts.Success("Sample data loaded");

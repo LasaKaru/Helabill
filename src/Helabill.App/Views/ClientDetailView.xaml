@@ -18,7 +18,7 @@
                     <ColumnDefinition Width="140" />
                     <ColumnDefinition Width="100" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Doc.Number}" VerticalAlignment="Center" />
+                <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Doc.Number}" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,12,0">
                     <Run Text="{Binding Doc.IssueDate, Mode=OneWay, Converter={StaticResource DateText}}" />
                     <Run Text="{Binding Doc.Title, Mode=OneWay}" Foreground="{DynamicResource Hb.TextTertiary}" />
@@ -35,7 +35,7 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-                <TextBlock Grid.Column="3" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Grid.Column="3" Style="{StaticResource Hb.Body}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <TextBlock.Text>
                         <MultiBinding Converter="{StaticResource Money}">
                             <Binding Path="Doc.Total" />
@@ -123,8 +123,18 @@
                 <Border Style="{StaticResource Hb.Card}" Margin="6,0" Padding="18,14" c:Motion.FadeIn="True" c:Motion.Delay="120">
                     <StackPanel>
                         <TextBlock Style="{StaticResource Hb.Text.Label}" Text="Overdue" />
-                        <c:CountUpText Style="{StaticResource Hb.Text.Number}" FontSize="22" Value="{Binding Overdue}" Currency="{Binding Currency}" Margin="0,4,0,0"
-                                       Foreground="{DynamicResource Hb.Danger}" />
+                        <c:CountUpText FontSize="22" Value="{Binding Overdue}" Currency="{Binding Currency}" Margin="0,4,0,0">
+                            <c:CountUpText.Style>
+                                <Style TargetType="c:CountUpText" BasedOn="{StaticResource Hb.Text.Number}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Hb.Danger}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasOverdue}" Value="False">
+                                            <Setter Property="Foreground" Value="{DynamicResource Hb.Text}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </c:CountUpText.Style>
+                        </c:CountUpText>
                     </StackPanel>
                 </Border>
             </UniformGrid>
@@ -147,21 +157,21 @@
                         </Grid>
                         <Grid Margin="0,0,0,10" Visibility="{Binding Client.Phone, Converter={StaticResource Visible}}">
                             <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE717;" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource Hb.TextTertiary}" />
-                            <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding Client.Phone}" Margin="22,0,0,0" />
+                            <TextBlock Style="{StaticResource Hb.Body}" Text="{Binding Client.Phone}" Margin="22,0,0,0" />
                         </Grid>
                         <Grid Margin="0,0,0,10" Visibility="{Binding Client.Address, Converter={StaticResource Visible}}">
                             <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE707;" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource Hb.TextTertiary}" />
-                            <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding Client.Address}" Margin="22,0,0,0" TextWrapping="Wrap" TextTrimming="None" />
+                            <TextBlock Style="{StaticResource Hb.Body}" Text="{Binding Client.Address}" Margin="22,0,0,0" TextWrapping="Wrap" TextTrimming="None" />
                         </Grid>
                         <Grid Margin="0,0,0,10" Visibility="{Binding Client.TaxId, Converter={StaticResource Visible}}">
                             <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE8EC;" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource Hb.TextTertiary}" />
-                            <TextBlock Style="{StaticResource Hb.Text}" Margin="22,0,0,0">
+                            <TextBlock Style="{StaticResource Hb.Body}" Margin="22,0,0,0">
                                 <Run Text="Tax ID " Foreground="{DynamicResource Hb.TextSecondary}" /><Run Text="{Binding Client.TaxId, Mode=OneWay}" />
                             </TextBlock>
                         </Grid>
                         <Grid Margin="0,0,0,10">
                             <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE8C7;" FontSize="13" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{DynamicResource Hb.TextTertiary}" />
-                            <TextBlock Style="{StaticResource Hb.Text}" Margin="22,0,0,0">
+                            <TextBlock Style="{StaticResource Hb.Body}" Margin="22,0,0,0">
                                 <Run Text="Bills in " Foreground="{DynamicResource Hb.TextSecondary}" /><Run Text="{Binding Currency, Mode=OneWay}" FontWeight="SemiBold" />
                             </TextBlock>
                         </Grid>
@@ -221,7 +231,7 @@
                                             <Border Width="28" Height="28" CornerRadius="14" Background="{DynamicResource Hb.SurfaceAlt}" BorderBrush="{DynamicResource Hb.Border}" BorderThickness="1">
                                                 <TextBlock Style="{StaticResource Hb.Icon}" Text="{Binding Glyph}" FontSize="12" Foreground="{DynamicResource Hb.TextSecondary}" />
                                             </Border>
-                                            <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text}" Text="{Binding Message}" Margin="12,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Hb.Body}" Text="{Binding Message}" Margin="12,0" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text.Caption}" Text="{Binding Timestamp, Converter={StaticResource RelativeTime}}" VerticalAlignment="Center" />
                                         </Grid>
                                     </DataTemplate>
@@ -273,14 +283,14 @@
                                                 <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE8C7;" FontSize="13" Foreground="{DynamicResource Hb.Success}" />
                                             </Border>
                                             <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
-                                                <TextBlock Style="{StaticResource Hb.Text}">
+                                                <TextBlock Style="{StaticResource Hb.Body}">
                                                     <Run Text="{Binding Number, Mode=OneWay}" FontWeight="SemiBold" />
                                                     <Run Text="·" Foreground="{DynamicResource Hb.TextTertiary}" />
                                                     <Run Text="{Binding Payment.Method, Mode=OneWay, Converter={StaticResource PaymentMethodText}}" Foreground="{DynamicResource Hb.TextSecondary}" />
                                                 </TextBlock>
                                                 <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Payment.Date, Converter={StaticResource DateText}}" />
                                             </StackPanel>
-                                            <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding AmountText}" VerticalAlignment="Center"
+                                            <TextBlock Grid.Column="2" Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding AmountText}" VerticalAlignment="Center"
                                                        Foreground="{DynamicResource Hb.Success}" />
                                             <Border Grid.ColumnSpan="3" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Hb.Divider}" Margin="-20,0" />
                                         </Grid>

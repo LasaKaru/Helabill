@@ -114,7 +114,7 @@
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
                                             <StackPanel Margin="12,0,12,0" VerticalAlignment="Center">
-                                                <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Client.Name}" />
+                                                <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Client.Name}" />
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Client.Company}"
                                                                Visibility="{Binding Client.Company, Converter={StaticResource Visible}}" Margin="0,0,8,0" />
@@ -140,12 +140,12 @@
                                             <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Client.Phone}" Visibility="{Binding Client.Phone, Converter={StaticResource Visible}}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                            <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding BilledText}" HorizontalAlignment="Right" />
+                                            <TextBlock Style="{StaticResource Hb.Body}" Text="{Binding BilledText}" HorizontalAlignment="Right" />
                                             <TextBlock Style="{StaticResource Hb.Text.Caption}" HorizontalAlignment="Right" Text="{Binding DocumentCount, StringFormat='{}{0} documents'}" />
                                         </StackPanel>
                                         <TextBlock Grid.Column="3" Text="{Binding OutstandingText}" VerticalAlignment="Center" HorizontalAlignment="Right">
                                             <TextBlock.Style>
-                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
                                                     <Setter Property="Foreground" Value="{DynamicResource Hb.TextTertiary}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding HasOutstanding}" Value="True">

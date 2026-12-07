@@ -7,59 +7,59 @@
     <FontFamily x:Key="Hb.DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
     <FontFamily x:Key="Hb.IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
-    <Style x:Key="Hb.Text" TargetType="TextBlock">
+    <Style x:Key="Hb.Body" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Hb.Font}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Foreground" Value="{DynamicResource Hb.Text}" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
-    <Style x:Key="Hb.Text.Display" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+    <Style x:Key="Hb.Text.Display" TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
         <Setter Property="FontFamily" Value="{StaticResource Hb.DisplayFont}" />
         <Setter Property="FontSize" Value="28" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <Style x:Key="Hb.Text.PageTitle" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+    <Style x:Key="Hb.Text.PageTitle" TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
         <Setter Property="FontFamily" Value="{StaticResource Hb.DisplayFont}" />
         <Setter Property="FontSize" Value="26" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <Style x:Key="Hb.Text.Title" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+    <Style x:Key="Hb.Text.Title" TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
         <Setter Property="FontFamily" Value="{StaticResource Hb.DisplayFont}" />
         <Setter Property="FontSize" Value="18" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <Style x:Key="Hb.Text.Subtitle" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+    <Style x:Key="Hb.Text.Subtitle" TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <Style x:Key="Hb.Text.Secondary" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+    <Style x:Key="Hb.Text.Secondary" TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
         <Setter Property="Foreground" Value="{DynamicResource Hb.TextSecondary}" />
     </Style>
 
-    <Style x:Key="Hb.Text.Caption" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+    <Style x:Key="Hb.Text.Caption" TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{DynamicResource Hb.TextSecondary}" />
     </Style>
 
-    <Style x:Key="Hb.Text.Overline" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+    <Style x:Key="Hb.Text.Overline" TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
         <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource Hb.TextTertiary}" />
     </Style>
 
-    <Style x:Key="Hb.Text.Label" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+    <Style x:Key="Hb.Text.Label" TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource Hb.TextSecondary}" />
         <Setter Property="Margin" Value="0,0,0,6" />
     </Style>
 
-    <Style x:Key="Hb.Text.Number" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+    <Style x:Key="Hb.Text.Number" TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
         <Setter Property="FontFamily" Value="{StaticResource Hb.DisplayFont}" />
         <Setter Property="FontSize" Value="26" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -100,7 +100,7 @@
         <Setter Property="Padding" Value="14" />
     </Style>
 
-    <Style x:Key="Hb.Divider" TargetType="Border">
+    <Style x:Key="Hb.Rule" TargetType="Border">
         <Setter Property="Height" Value="1" />
         <Setter Property="Background" Value="{DynamicResource Hb.Divider}" />
         <Setter Property="Margin" Value="0,12" />

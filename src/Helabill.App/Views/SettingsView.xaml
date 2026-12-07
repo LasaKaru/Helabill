@@ -237,7 +237,7 @@
                                 <ComboBox ItemsSource="{Binding TemplateOptions}" SelectedItem="{Binding Profile.DefaultTemplate}" Width="240" HorizontalAlignment="Left" />
                                 <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                                     <CheckBox Style="{StaticResource Hb.Switch}" IsChecked="{Binding Profile.PricesIncludeTax}" />
-                                    <TextBlock Style="{StaticResource Hb.Text}" Text="Prices include tax by default" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                    <TextBlock Style="{StaticResource Hb.Body}" Text="Prices include tax by default" VerticalAlignment="Center" Margin="10,0,0,0" />
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -395,7 +395,7 @@
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                                     <CheckBox Style="{StaticResource Hb.Switch}" IsChecked="{Binding Smtp.UseSsl}" />
-                                    <TextBlock Style="{StaticResource Hb.Text}" Text="Use SSL / TLS" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                    <TextBlock Style="{StaticResource Hb.Body}" Text="Use SSL / TLS" VerticalAlignment="Center" Margin="10,0,0,0" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                                     <Button Style="{StaticResource Hb.Button.Primary}" Content="Save email settings" Command="{Binding SaveEmailCommand}" Margin="0,0,8,0" />
@@ -439,7 +439,7 @@
                                                                 <Border Margin="34,28,40,0" CornerRadius="3" Background="#FFFFFF" />
                                                             </Grid>
                                                         </Border>
-                                                        <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="Light" Margin="2,8,0,0" />
+                                                        <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="Light" Margin="2,8,0,0" />
                                                     </StackPanel>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
@@ -462,7 +462,7 @@
                                                                 <Border Margin="34,28,40,0" CornerRadius="3" Background="#1A1D23" />
                                                             </Grid>
                                                         </Border>
-                                                        <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="Dark" Margin="2,8,0,0" />
+                                                        <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="Dark" Margin="2,8,0,0" />
                                                     </StackPanel>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
@@ -486,7 +486,7 @@
                                                             <Border CornerRadius="6,0,0,6" Background="#F5F6F8" BorderBrush="#E4E7EC" BorderThickness="1,1,0,1" />
                                                             <Border Grid.Column="1" CornerRadius="0,6,6,0" Background="#0F1115" BorderBrush="#2B3039" BorderThickness="0,1,1,1" />
                                                         </Grid>
-                                                        <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="Match Windows" Margin="2,8,0,0" />
+                                                        <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="Match Windows" Margin="2,8,0,0" />
                                                     </StackPanel>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
@@ -568,7 +568,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE81C;" FontSize="15" Foreground="{DynamicResource Hb.TextSecondary}" VerticalAlignment="Center" />
                                                 <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
-                                                    <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding CreatedAt, Converter={StaticResource DateText}, ConverterParameter='dddd, dd MMM yyyy · HH:mm'}" />
+                                                    <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding CreatedAt, Converter={StaticResource DateText}, ConverterParameter='dddd, dd MMM yyyy · HH:mm'}" />
                                                     <TextBlock Style="{StaticResource Hb.Text.Caption}">
                                                         <Run Text="{Binding Size, Mode=OneWay, Converter={StaticResource FileSize}}" />
                                                         <Run Text="· automatic" Foreground="{DynamicResource Hb.TextTertiary}">
@@ -636,7 +636,7 @@
                                                     <TextBlock Text="{Binding Name, Converter={StaticResource Initials}}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
-                                                    <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Name}" />
+                                                    <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Name}" />
                                                     <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding DefaultCurrency}" />
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="2" Orientation="Horizontal">

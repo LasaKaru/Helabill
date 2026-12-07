@@ -251,7 +251,8 @@ public sealed partial class ClientDetailViewModel : PageViewModel
     [ObservableProperty] private decimal _outstanding;
     [ObservableProperty] private decimal _billed;
     [ObservableProperty] private decimal _paid;
-    [ObservableProperty] private decimal _overdue;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasOverdue))] private decimal _overdue;
+    public bool HasOverdue => Overdue > 0;
     [ObservableProperty] private int _invoiceCount;
     [ObservableProperty] private string _notesText = "";
     [ObservableProperty] private bool _notesDirty;

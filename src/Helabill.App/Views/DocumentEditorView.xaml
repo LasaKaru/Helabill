@@ -23,7 +23,7 @@
         <Style x:Key="TotalLabel" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text.Secondary}">
             <Setter Property="Margin" Value="0,4" />
         </Style>
-        <Style x:Key="TotalValue" TargetType="TextBlock" BasedOn="{StaticResource Hb.Text}">
+        <Style x:Key="TotalValue" TargetType="TextBlock" BasedOn="{StaticResource Hb.Body}">
             <Setter Property="Margin" Value="0,4" />
             <Setter Property="HorizontalAlignment" Value="Right" />
         </Style>
@@ -126,7 +126,7 @@
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE72E;" Foreground="{DynamicResource Hb.Warning}" FontSize="14" />
-                        <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding LockMessage}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource Hb.Body}" Text="{Binding LockMessage}" Margin="10,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button Style="{StaticResource Hb.Button.Link}" Content="Edit anyway" HorizontalAlignment="Right" Command="{Binding UnlockCommand}" />
                 </Grid>
@@ -136,7 +136,7 @@
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE8AB;" Foreground="{DynamicResource Hb.Info}" FontSize="14" />
-                        <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding ConvertedLinkText}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource Hb.Body}" Text="{Binding ConvertedLinkText}" Margin="10,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button Style="{StaticResource Hb.Button.Link}" Content="Open" HorizontalAlignment="Right" Command="{Binding OpenLinkedCommand}" />
                 </Grid>
@@ -319,7 +319,7 @@
                                                 <TextBox Grid.Column="5" Style="{StaticResource Num}" Text="{Binding DiscountPercent, Converter={StaticResource DecimalText}, UpdateSourceTrigger=LostFocus}" />
                                                 <ComboBox Grid.Column="6" ItemsSource="{Binding TaxOptions}" SelectedItem="{Binding Tax}" DisplayMemberPath="Label"
                                                           Height="34" MinHeight="34" Margin="4,0" FontSize="12" />
-                                                <TextBlock Grid.Column="7" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding AmountText}"
+                                                <TextBlock Grid.Column="7" Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding AmountText}"
                                                            VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,4,0" />
                                                 <Button Grid.Column="8" Style="{StaticResource Hb.Button.Icon}" Width="30" Height="30" Content="&#xE712;" FontSize="13"
                                                         ToolTip="Line actions" Click="LineMenu_Click">
@@ -406,11 +406,11 @@
                                                             <DataTemplate DataType="{x:Type m:Product}">
                                                                 <Grid>
                                                                     <StackPanel Margin="0,0,100,0">
-                                                                        <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Name}" />
+                                                                        <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Name}" />
                                                                         <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Description}"
                                                                                    Visibility="{Binding Description, Converter={StaticResource Visible}}" />
                                                                     </StackPanel>
-                                                                    <TextBlock Style="{StaticResource Hb.Text}" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                                                    <TextBlock Style="{StaticResource Hb.Body}" HorizontalAlignment="Right" VerticalAlignment="Top">
                                                                         <TextBlock.Text>
                                                                             <MultiBinding Converter="{StaticResource Money}">
                                                                                 <Binding Path="UnitPrice" />
@@ -483,8 +483,8 @@
                                     <TextBlock Grid.Row="1" Style="{StaticResource TotalLabel}" Text="Paid" Visibility="{Binding HasPayments, Converter={StaticResource Visible}}" />
                                     <TextBlock Grid.Row="1" Style="{StaticResource TotalValue}" Text="{Binding PaidText}" Foreground="{DynamicResource Hb.Success}"
                                                Visibility="{Binding HasPayments, Converter={StaticResource Visible}}" />
-                                    <TextBlock Grid.Row="2" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="Balance due" Visibility="{Binding HasPayments, Converter={StaticResource Visible}}" />
-                                    <TextBlock Grid.Row="2" Style="{StaticResource Hb.Text}" FontWeight="Bold" Text="{Binding BalanceText}" HorizontalAlignment="Right"
+                                    <TextBlock Grid.Row="2" Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="Balance due" Visibility="{Binding HasPayments, Converter={StaticResource Visible}}" />
+                                    <TextBlock Grid.Row="2" Style="{StaticResource Hb.Body}" FontWeight="Bold" Text="{Binding BalanceText}" HorizontalAlignment="Right"
                                                Visibility="{Binding HasPayments, Converter={StaticResource Visible}}" />
                                 </Grid>
                             </Border>
@@ -513,13 +513,13 @@
                                                 <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE8C7;" FontSize="13" Foreground="{DynamicResource Hb.Success}" />
                                             </Border>
                                             <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
-                                                <TextBlock Style="{StaticResource Hb.Text}">
+                                                <TextBlock Style="{StaticResource Hb.Body}">
                                                     <Run Text="{Binding Method, Mode=OneWay, Converter={StaticResource PaymentMethodText}}" FontWeight="SemiBold" />
                                                     <Run Text="{Binding Reference, Mode=OneWay}" Foreground="{DynamicResource Hb.TextSecondary}" />
                                                 </TextBlock>
                                                 <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Date, Converter={StaticResource DateText}}" />
                                             </StackPanel>
-                                            <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Hb.Success}">
+                                            <TextBlock Grid.Column="2" Style="{StaticResource Hb.Body}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Hb.Success}">
                                                 <TextBlock.Text>
                                                     <MultiBinding Converter="{StaticResource Money}">
                                                         <Binding Path="Amount" />
@@ -597,7 +597,7 @@
                                                 </Style>
                                             </Button.Style>
                                             <StackPanel>
-                                                <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Name}" />
+                                                <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Name}" />
                                                 <TextBlock Style="{StaticResource Hb.Text.Caption}" FontWeight="Normal" Text="{Binding Description}" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0" />
                                             </StackPanel>
                                         </Button>
@@ -690,7 +690,7 @@
             </ScrollViewer>
 
             <!-- ================================================================ Live preview -->
-            <Border x:Name="PreviewPane" Grid.Column="1" Width="460" Margin="0,0,28,24" CornerRadius="12" Background="{DynamicResource Hb.SurfaceAlt}"
+            <Border x:Name="PreviewPane" Grid.Column="1" Width="460" Margin="0,0,28,24" CornerRadius="12" Background="{DynamicResource Hb.SurfaceAlt}" Panel.ZIndex="1"
                     BorderBrush="{DynamicResource Hb.Border}" BorderThickness="1"
                     Visibility="{Binding ShowPreview, Converter={StaticResource Visible}}">
                 <Grid>

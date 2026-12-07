@@ -108,7 +108,7 @@
                         <Path Data="M 8,7 L 8,21 M 8,14 L 20,14 M 20,7 L 20,21" Stroke="White" StrokeThickness="2.6"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                     </Border>
-                    <TextBlock Text="Helabill" Style="{StaticResource Hb.Text}" FontFamily="{StaticResource Hb.DisplayFont}"
+                    <TextBlock Text="Helabill" Style="{StaticResource Hb.Body}" FontFamily="{StaticResource Hb.DisplayFont}"
                                FontSize="17" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
 
@@ -141,7 +141,7 @@
                                 <TextBlock Text="{Binding BusinessInitial}" Foreground="White" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center">
-                                <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding State.Business.Name}" />
+                                <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding State.Business.Name}" />
                                 <TextBlock Style="{StaticResource Hb.Text.Caption}" FontSize="11" Text="{Binding State.Business.DefaultCurrency, StringFormat='Business profile · {0}'}" />
                             </StackPanel>
                             <TextBlock Grid.Column="2" Style="{StaticResource Hb.Icon}" Text="&#xE70D;" FontSize="10" Foreground="{DynamicResource Hb.TextTertiary}" />
@@ -174,7 +174,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <Border Style="{StaticResource Hb.Divider}" Margin="4,6" />
+                                <Border Style="{StaticResource Hb.Rule}" Margin="4,6" />
                                 <Button Style="{StaticResource Hb.Button.Subtle}" HorizontalContentAlignment="Left" Height="36" Padding="10,0"
                                         Command="{Binding ManageBusinessesCommand}" Click="BusinessItem_Click">
                                     <StackPanel Orientation="Horizontal">
@@ -189,7 +189,7 @@
 
                 <!-- Bottom: settings -->
                 <StackPanel DockPanel.Dock="Bottom">
-                    <Border Style="{StaticResource Hb.Divider}" Margin="0,0,0,10" />
+                    <Border Style="{StaticResource Hb.Rule}" Margin="0,0,0,10" />
                     <Button x:Name="SettingsButton" Command="{Binding OpenSettingsCommand}" Height="40" HorizontalContentAlignment="Stretch" Padding="12,0">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource Hb.Button.Subtle}">
@@ -297,7 +297,7 @@
                                                     <TextBlock Style="{StaticResource Hb.Icon}" Text="{Binding Glyph}" FontSize="13" Foreground="{DynamicResource Hb.AccentText}" />
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="10,0">
-                                                    <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Title}" />
+                                                    <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Title}" />
                                                     <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Subtitle}" />
                                                 </StackPanel>
                                                 <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text.Caption}" Text="{Binding Kind}" VerticalAlignment="Center" />
@@ -438,7 +438,7 @@
                                     </Style>
                                 </ContentControl.Style>
                             </ContentControl>
-                            <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text}" Text="{Binding Message}" Margin="12,0,12,0"
+                            <TextBlock Grid.Column="1" Style="{StaticResource Hb.Body}" Text="{Binding Message}" Margin="12,0,12,0"
                                        VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" />
                             <Button Grid.Column="2" Style="{StaticResource Hb.Button.Link}" Content="{Binding ActionText}" Command="{Binding ActionCommand}"
                                     Visibility="{Binding HasAction, Converter={StaticResource Visible}}" />

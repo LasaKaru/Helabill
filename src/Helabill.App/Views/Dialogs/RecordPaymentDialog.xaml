@@ -42,12 +42,12 @@
                 <Border CornerRadius="10" Background="{DynamicResource Hb.SurfaceAlt}" Padding="14,12" Margin="0,8,0,4">
                     <Grid>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Summary}" />
+                            <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Summary}" />
                             <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding TotalText, StringFormat='Invoice total {0}'}" />
                         </StackPanel>
                         <StackPanel HorizontalAlignment="Right">
                             <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="Balance due" HorizontalAlignment="Right" />
-                            <TextBlock Style="{StaticResource Hb.Text}" FontWeight="Bold" FontSize="16" Text="{Binding BalanceText}" HorizontalAlignment="Right" />
+                            <TextBlock Style="{StaticResource Hb.Body}" FontWeight="Bold" FontSize="16" Text="{Binding BalanceText}" HorizontalAlignment="Right" />
                         </StackPanel>
                     </Grid>
                 </Border>

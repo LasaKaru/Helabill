@@ -75,7 +75,7 @@
                 <Border CornerRadius="8" Background="{DynamicResource Hb.SurfaceAlt}" Padding="12,8" Margin="0,12,0,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xEA90;" FontSize="14" Foreground="{DynamicResource Hb.Danger}" />
-                        <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding PdfFileName}" Margin="10,0,0,0" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource Hb.Body}" Text="{Binding PdfFileName}" Margin="10,0,0,0" FontWeight="SemiBold" />
                     </StackPanel>
                 </Border>
                 <CheckBox Content="{Binding ExtrasText}" IsChecked="{Binding AttachExtras}" Margin="0,12,0,0" Visibility="{Binding HasExtras, Converter={StaticResource Visible}}" />

@@ -222,7 +222,7 @@ public sealed class DocumentService
         RecalculatePaid(doc, c, tx);
         if (doc.Status == DocumentStatus.Draft) doc.Status = DocumentStatus.Sent; // a paid draft has clearly been issued
         doc.Status = StatusRules.Derive(doc, Today);
-        doc.PaidAt = doc.Status == DocumentStatus.Paid ? DateTime.UtcNow : null;
+        doc.PaidAt = doc.Status == DocumentStatus.Paid ? LastPaymentAt(doc.Id, c, tx) : null;
         doc.SentAt ??= DateTime.UtcNow;
         _documents.UpdateStatus(doc, c, tx);
         tx.Commit();
@@ -240,10 +240,19 @@ public sealed class DocumentService
         _documents.DeletePayment(paymentId, c, tx);
         RecalculatePaid(doc, c, tx);
         doc.Status = StatusRules.Derive(doc, Today);
-        if (doc.Status != DocumentStatus.Paid) doc.PaidAt = null;
+        doc.PaidAt = doc.Status == DocumentStatus.Paid ? LastPaymentAt(doc.Id, c, tx) : null;
         _documents.UpdateStatus(doc, c, tx);
         tx.Commit();
         return _documents.Get(documentId)!;
+    }
+
+    /// <summary>When an invoice became fully paid: the date of its latest payment (midday local time, so the date never shifts).</summary>
+    private static DateTime LastPaymentAt(long documentId, Microsoft.Data.Sqlite.SqliteConnection c, Microsoft.Data.Sqlite.SqliteTransaction tx)
+    {
+        var latest = Data.Database.Scalar(c, "SELECT MAX(Date) FROM Payments WHERE DocumentId = $id", tx, ("$id", documentId)) as string;
+        return DateOnly.TryParseExact(latest, "yyyy-MM-dd", out var d)
+            ? DateTime.SpecifyKind(d.ToDateTime(new TimeOnly(12, 0)), DateTimeKind.Local).ToUniversalTime()
+            : DateTime.UtcNow;
     }
 
     private static void RecalculatePaid(Document doc, Microsoft.Data.Sqlite.SqliteConnection c, Microsoft.Data.Sqlite.SqliteTransaction tx)

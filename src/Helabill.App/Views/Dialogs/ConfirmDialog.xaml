@@ -18,10 +18,10 @@
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource Hb.SurfaceAlt}" BorderBrush="{DynamicResource Hb.Divider}" BorderThickness="0,1,0,0"
                 CornerRadius="0,0,12,12" Padding="24,14">
             <Grid>
-                <Button Style="{StaticResource Hb.Button.Subtle}" Content="Discard" Command="{Binding DismissCommand}" HorizontalAlignment="Left"
-                        Visibility="{Binding ShowDismiss, Converter={StaticResource Visible}}" />
+                <Button Style="{StaticResource Hb.Button.Subtle}" Content="Keep editing" Command="{Binding DismissCommand}" HorizontalAlignment="Left"
+                        IsCancel="{Binding ShowDismiss}" Visibility="{Binding ShowDismiss, Converter={StaticResource Visible}}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" Margin="0,0,8,0" IsCancel="True"
+                    <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" Margin="0,0,8,0" IsCancel="{Binding ShowDismiss, Converter={StaticResource Not}}"
                             Visibility="{Binding CancelText, Converter={StaticResource Visible}}" />
                     <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" IsDefault="True">
                         <Button.Style>

@@ -81,7 +81,7 @@
                                 <TextBlock x:Name="Icon" Style="{StaticResource Hb.Icon}" Text="{Binding Glyph}" FontSize="14" Foreground="{DynamicResource Hb.TextSecondary}" />
                             </Border>
                             <StackPanel Grid.Column="1" Margin="12,0,0,0">
-                                <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Title}" />
+                                <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Title}" />
                                 <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Description}" TextWrapping="Wrap" TextTrimming="None" />
                             </StackPanel>
                         </Grid>
@@ -147,7 +147,7 @@
                                             </Grid.ColumnDefinitions>
                                             <Border CornerRadius="3" Background="{DynamicResource Hb.Chart1}" MinWidth="2" c:Motion.GrowX="True" c:Motion.Delay="60" />
                                         </Grid>
-                                        <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

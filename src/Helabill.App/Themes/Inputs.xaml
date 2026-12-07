@@ -1,10 +1,13 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:c="clr-namespace:Helabill.App.Controls">
+                    xmlns:c="clr-namespace:Helabill.App.Controls"
+                    xmlns:cv="clr-namespace:Helabill.App.Converters">
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Base.xaml" />
     </ResourceDictionary.MergedDictionaries>
+
+    <cv:NegateThicknessConverter x:Key="Hb.NegatePadding" />
 
     <!-- ============================================================ TextBox -->
     <Style x:Key="Hb.TextBox" TargetType="TextBox">
@@ -43,6 +46,7 @@
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}" IsHitTestVisible="False"
                                        Visibility="Collapsed" TextTrimming="CharacterEllipsis" />
                             <ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" Focusable="False"
+                                          Margin="{Binding Padding, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Hb.NegatePadding}}"
                                           HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                         </Grid>
@@ -122,7 +126,7 @@
                     <Grid>
                         <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" />
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" Focusable="False" />
+                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">

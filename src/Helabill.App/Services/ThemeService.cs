@@ -214,7 +214,8 @@ public sealed class ThemeService
         p["Hb.Info"] = dark ? C("#60A5FA") : C("#2563EB");
         p["Hb.InfoSoft"] = Color.FromArgb(dark ? (byte)0x30 : (byte)0x1A, 0x25, 0x63, 0xEB);
         p["Hb.Chart1"] = p["Hb.Accent"];
-        p["Hb.Chart2"] = dark ? Color.FromArgb(0x70, accent.R, accent.G, accent.B) : Color.FromArgb(0x55, accent.R, accent.G, accent.B);
+        // Invoiced series: a quieter tint of the accent that still reads clearly against the surface.
+        p["Hb.Chart2"] = dark ? Mix(accent, Color.FromRgb(0x6B, 0x72, 0x80), 0.5) : Color.FromArgb(0x55, accent.R, accent.G, accent.B);
         return p;
     }
 

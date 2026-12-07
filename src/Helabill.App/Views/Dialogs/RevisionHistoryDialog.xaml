@@ -48,7 +48,7 @@
                                     <TextBlock Style="{StaticResource Hb.Icon}" Text="&#xE81C;" FontSize="13" Foreground="{DynamicResource Hb.TextSecondary}" />
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Label}" />
+                                    <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Label}" />
                                     <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Detail}" />
                                 </StackPanel>
                                 <Button Grid.Column="2" Style="{StaticResource Hb.Button.Link}" Content="Restore"

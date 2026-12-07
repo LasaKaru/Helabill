@@ -48,11 +48,11 @@
                         <DataTemplate DataType="{x:Type m:Document}">
                             <Grid>
                                 <StackPanel Margin="0,0,120,0">
-                                    <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Number}" />
+                                    <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Number}" />
                                     <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding ClientName, TargetNullValue='No client'}" />
                                 </StackPanel>
                                 <StackPanel HorizontalAlignment="Right">
-                                    <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" HorizontalAlignment="Right">
+                                    <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" HorizontalAlignment="Right">
                                         <TextBlock.Text>
                                             <MultiBinding Converter="{StaticResource Money}">
                                                 <Binding Path="BalanceDue" />

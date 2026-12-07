@@ -100,7 +100,7 @@
                                             <ColumnDefinition Width="40" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                            <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Product.Name}" />
+                                            <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Product.Name}" />
                                             <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Product.Description}"
                                                        Visibility="{Binding Product.Description, Converter={StaticResource Visible}}" />
                                         </StackPanel>
@@ -109,7 +109,7 @@
                                             <TextBlock Text="{Binding Product.Category}" FontSize="11.5" Foreground="{DynamicResource Hb.TextSecondary}" />
                                         </Border>
                                         <TextBlock Grid.Column="2" Style="{StaticResource Hb.Text.Secondary}" Text="{Binding TaxText}" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="3" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding PriceText}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                        <TextBlock Grid.Column="3" Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding PriceText}" VerticalAlignment="Center" HorizontalAlignment="Right" />
                                         <Button Grid.Column="4" Style="{StaticResource Hb.Button.Icon}" Width="30" Height="30" FontSize="14" Content="&#xE712;"
                                                 HorizontalAlignment="Right" ToolTip="More actions" Click="More_Click" />
                                     </Grid>

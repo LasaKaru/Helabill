@@ -156,7 +156,7 @@
                         </Grid>
                         <Border Background="{DynamicResource Hb.AccentSoft}" CornerRadius="12,12,0,0" Visibility="{Binding HasChecked, Converter={StaticResource Visible}}">
                             <StackPanel Orientation="Horizontal" Margin="16,0" VerticalAlignment="Center">
-                                <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Hb.AccentText}">
+                                <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Hb.AccentText}">
                                     <Run Text="{Binding CheckedCount, Mode=OneWay}" /> selected
                                 </TextBlock>
                                 <Button Style="{StaticResource Hb.Button.Subtle}" Height="30" Margin="16,0,0,0" Command="{Binding BulkMarkSentCommand}">
@@ -201,9 +201,9 @@
                                             <ColumnDefinition Width="40" />
                                         </Grid.ColumnDefinitions>
                                         <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" ToolTip="Select" />
-                                        <TextBlock Grid.Column="1" Style="{StaticResource Hb.Text}" FontWeight="SemiBold" Text="{Binding Doc.Number}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Hb.Body}" FontWeight="SemiBold" Text="{Binding Doc.Number}" VerticalAlignment="Center" />
                                         <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
-                                            <TextBlock Style="{StaticResource Hb.Text}" Text="{Binding Doc.ClientName, TargetNullValue='No client'}" />
+                                            <TextBlock Style="{StaticResource Hb.Body}" Text="{Binding Doc.ClientName, TargetNullValue='No client'}" />
                                             <TextBlock Style="{StaticResource Hb.Text.Caption}" Text="{Binding Doc.Title}"
                                                        Visibility="{Binding Doc.Title, Converter={StaticResource Visible}}" />
                                         </StackPanel>
@@ -221,7 +221,7 @@
                                             </TextBlock.Style>
                                         </TextBlock>
                                         <StackPanel Grid.Column="5" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                            <TextBlock Style="{StaticResource Hb.Text}" FontWeight="SemiBold" HorizontalAlignment="Right">
+                                            <TextBlock Style="{StaticResource Hb.Body}" FontWeight="SemiBold" HorizontalAlignment="Right">
                                                 <TextBlock.Text>
                                                     <MultiBinding Converter="{StaticResource Money}">
                                                         <Binding Path="Doc.Total" />

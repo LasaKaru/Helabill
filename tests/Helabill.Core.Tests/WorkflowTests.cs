@@ -139,6 +139,21 @@ public class WorkflowTests
     }
 
     [Fact]
+    public void PaidAt_is_the_date_of_the_settling_payment_not_the_moment_it_was_entered()
+    {
+        using var ctx = new TestContext();
+        var inv = ctx.NewInvoice(ctx.AddClient(), 1000);
+        ctx.Service.MarkSent(inv.Id);
+
+        var receivedOn = ctx.Today.AddDays(-20);
+        ctx.Service.RecordPayment(new Payment { DocumentId = inv.Id, Amount = 300, Date = receivedOn.AddDays(-5) });
+        var paid = ctx.Service.RecordPayment(new Payment { DocumentId = inv.Id, Amount = 700, Date = receivedOn });
+
+        Assert.Equal(DocumentStatus.Paid, paid.Status);
+        Assert.Equal(receivedOn, DateOnly.FromDateTime(paid.PaidAt!.Value.ToLocalTime()));
+    }
+
+    [Fact]
     public void Overdue_detection_and_recovery()
     {
         using var ctx = new TestContext();

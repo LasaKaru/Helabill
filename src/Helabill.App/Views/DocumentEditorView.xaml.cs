@@ -13,6 +13,41 @@ public partial class DocumentEditorView : UserControl
     {
         InitializeComponent();
         PreviewKeyDown += OnPreviewKeyDown;
+        SizeChanged += OnSizeChanged;
+    }
+
+    private const double NarrowWidth = 1200;
+    private bool? _narrow;
+
+    /// <summary>
+    /// On narrow windows the live preview floats over the editor instead of squeezing the line items;
+    /// it starts hidden there and the preview button brings it up.
+    /// </summary>
+    private void OnSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var narrow = ActualWidth < NarrowWidth;
+        if (narrow == _narrow) return;
+        var first = _narrow is null;
+        _narrow = narrow;
+
+        if (narrow)
+        {
+            Grid.SetColumn(PreviewPane, 0);
+            Grid.SetColumnSpan(PreviewPane, 2);
+            PreviewPane.HorizontalAlignment = HorizontalAlignment.Right;
+            PreviewPane.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                BlurRadius = 30, ShadowDepth = 6, Direction = 270, Opacity = 0.25, Color = System.Windows.Media.Colors.Black,
+            };
+            if (Vm is { } vm && (first || vm.ShowPreview)) vm.ShowPreview = false;
+        }
+        else
+        {
+            Grid.SetColumn(PreviewPane, 1);
+            Grid.SetColumnSpan(PreviewPane, 1);
+            PreviewPane.Effect = null;
+            if (Vm is { } vm && !first) vm.ShowPreview = true;
+        }
     }
 
     private DocumentEditorViewModel? Vm => DataContext as DocumentEditorViewModel;
